@@ -137,7 +137,7 @@ Only one toolbox is required. The machine-generated list is in
 | [Deep Learning Toolbox](https://www.mathworks.com/help/deeplearning/) | CNN definition, training, mask inference (`trainNetwork`, `predict`) | `src/dl/` |
 | Base MATLAB (deliberate) | Hand-written STFT/ISTFT, baselines, and all four metrics | `src/audio/`, `src/baselines/`, `src/metrics/` |
 | [Signal Processing Toolbox](https://www.mathworks.com/help/signal/) (optional) | Cross-check only: the test suite compares the hand-written STFT against toolbox `stft` when present | `tests/test_ToolboxCrossCheck.m` |
-| — | Audio Toolbox is **not** required (and is not used) | — |
+| [Audio Toolbox](https://www.mathworks.com/help/audio/) (optional) | Cross-check only: `audioDatastore` I/O equivalence with base `audioread` when present. The DSP core never calls it | `tools/audioToolboxCrossCheck.m` |
 
 ## Data — and why not DNS
 
@@ -157,7 +157,9 @@ VoiceBank-DEMAND is the standard academic benchmark for this exact
 task, small enough for any reviewer to reproduce end to end. The
 pipeline itself is corpus-agnostic — only `download_data()` knows
 where the files come from. This deviation is deliberate and stated,
-not hidden.
+not hidden. As a check on the corpus-agnostic claim, the shipped
+model was later also run on the DNS synthetic test set — see the
+cross-corpus bullet under Evaluation.
 
 ## Evaluation
 
@@ -182,6 +184,17 @@ not hidden.
 - **Listening** — `tools/make_listening_test.m` builds a blinded,
   randomised listening set; `tools/analyze_listening_test.m`
   summarises real ratings. No ratings are ever pre-filled.
+- **Cross-corpus check** — the shipped model, unchanged, was also
+  evaluated on the Microsoft DNS Challenge synthetic no-reverb test
+  set (all 150 pairs, test only — the model never saw DNS data in
+  training; mean input SNR 9.07 dB). Results are weaker than on
+  VoiceBank-DEMAND, as expected across corpora: the CNN is best on
+  LSD (12.39 dB) and SI-SDR (11.09 dB), but Wiener leads on
+  segmental SNR (8.13 vs 7.89 dB) and the CNN's STOI (0.912) sits
+  slightly below the noisy input (0.915). Full table in
+  `reports/EVALUATION.md`; per-file scores in
+  `reports/dns_metrics_per_file.csv`, produced by
+  `tools/evaluate_dns.m`.
 
 Full report: [`reports/EVALUATION.md`](reports/EVALUATION.md).
 

@@ -26,6 +26,19 @@ follow the submission history; dates are IST.
 - `docs/ARCHITECTURE.md` — system architecture and design notes.
 - Tests: 30 total (was 26), including a Signal Processing
   Toolbox STFT cross-check and v3 network/loss/smoke tests.
+- **DNS cross-corpus evaluation** (2026-11-29) —
+  `tools/evaluate_dns.m` plus `reports/dns_metrics_per_file.csv`
+  and `reports/dns_metrics_summary.csv`: the shipped model,
+  unchanged, run test-only on the Microsoft DNS Challenge
+  synthetic no-reverb test set (150 pairs, SHA-256-verified).
+  Reported honestly in `reports/EVALUATION.md`: best LSD and
+  SI-SDR, behind Wiener on segmental SNR, STOI marginally below
+  the noisy input.
+- **Optional Audio Toolbox cross-check** (2026-11-29) —
+  `tools/audioToolboxCrossCheck.m`: when the toolbox is present,
+  verifies `audioDatastore` reads identically to base `audioread`;
+  skips cleanly when absent. The core pipeline remains
+  toolbox-free.
 
 ### Fixed
 - **v3 training loop dropped the batch-norm state** returned by
