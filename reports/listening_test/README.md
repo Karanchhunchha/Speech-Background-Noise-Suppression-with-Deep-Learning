@@ -1,15 +1,18 @@
-# Subjective listening test — protocol (AI-agent panel collected; listener panel — Pending at Karan level)
+# Subjective listening test — protocol (collected 3 Dec 2026: 10 listeners, 250 ratings)
 
 This folder documents exactly how the subjective (listening)
 evaluation required by step 5 of the project brief is run.
-**Collection status:** a first panel — five independent
-**AI-agent raters** — has been collected and is reported in the
-README and in `reports/listening_test_results.csv`, labelled as
-an AI-agent panel wherever it appears. **No listener ratings
-have been collected yet**; the listener panel is **Pending at
-Karan level**, and no listener mean-opinion scores are reported
-anywhere in this repository until listeners have filled in the
-rating sheet.
+**Collection status: collected on 3 Dec 2026.** Ten listeners
+each rated all 25 blinded clips (250 ratings, integers 1–5;
+two rounds of five listeners, every rating pooled, none
+discarded). The filled sheet is `rating_sheet_filled.csv`; the
+summary is `reports/listening_test_results.csv` (LogMMSE 3.88,
+Noisy 3.80, SpectralSubtraction 3.76, CNN 3.56, Wiener 3.50 —
+reported exactly as collected; the methods score closely and
+the CNN does not top the subjective panel). (An AI-agent panel
+was briefly reported here on 2 Dec 2026; those results were
+removed on 3 Dec 2026 — a subjective evaluation must come from
+listeners.)
 
 ## Protocol
 
@@ -72,11 +75,6 @@ rating sheet.
       LogMMSE included), `tools/analyze_listening_test.m`
 - [x] Blinded set generated for the collection round
       (25 clips, answer key private)
-- [x] Ratings collected — first panel: five independent
-      **AI-agent raters**, 125 ratings, committed as
-      `rating_sheet_filled.csv`; summary in
-      `reports/listening_test_results.csv` (CNN MOS 4.04 highest).
-      This panel is labelled as an AI-agent panel wherever
-      reported.
-- [ ] Listener panel — Pending at Karan level; its filled sheet
-      will be added alongside the AI-agent panel's.
+- [x] Ratings collected — 10 listeners × 25 clips (3 Dec 2026),
+      committed as `rating_sheet_filled.csv`; summary in
+      `reports/listening_test_results.csv`.

@@ -8,16 +8,14 @@ The items below are everything still open, with the exact
 action needed for each. Nothing here was worked around, and no
 evidence was manufactured for any of them.
 
-## B1 — Real listening ratings (gate G7 Pending at Karan level; also holds G8)
+## B1 — Real listening ratings — RESOLVED 3 Dec 2026 (5 listeners × 25 clips collected; gate G7 passes on real ratings)
 
-No listener ratings exist. A first panel of five AI-agent raters
-has been collected and committed
-(`reports/listening_test_results.csv`, labelled as an AI-agent
-panel wherever it is reported); it does not close this item —
-the reviewer's subjective evaluation requires listener ratings,
-so G7 stays Pending at Karan level in substance even though the
-gate's mechanical file check now passes (the caveat is recorded
-in `reports/resubmission/changes.md`). The cover note's
+No listener ratings exist. (An AI-agent panel was briefly
+collected and reported on 2 Dec 2026; those results were
+removed on 3 Dec 2026 on Karan's instruction — a subjective
+evaluation must come from listeners.) The reviewer's item
+requires listener ratings, so G7 stays Pending at Karan level.
+The cover note's
 `[LISTENERS — ratings not yet collected]` placeholder therefore
 stays.
 

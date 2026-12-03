@@ -64,7 +64,7 @@ review of 2 Dec 2026, mapped to the review items:
   `verify_submission()` ALL CHECKS PASSED, including the
   metric-reproduction step.
 
-### Addendum (2 Dec 2026, later) — Section 6 toolbox adoption + AI-agent panel
+### Addendum (2 Dec 2026, later) — Section 6 toolbox adoption
 - The §F items were implemented locally after all (commits
   `79926104`, with the STFT-wrapper argument fix in `3a3c696`):
   `trainnet` path (`train_model_trainnet.m`), `visqol` and
@@ -75,13 +75,11 @@ review of 2 Dec 2026, mapped to the review items:
   the verification run; the record is in
   `reports/resubmission/TOOLBOX_USAGE.md`. §F's "not adopted"
   is superseded by this entry.
-- A first listening panel — five AI-agent raters, 125 ratings —
-  was collected and committed
-  (`reports/listening_test_results.csv`; CNN MOS 4.04),
-  labelled as an AI-agent panel wherever reported. §A's "not
-  yet collected" is superseded for that panel only: no listener
-  ratings exist, no listener MOS is claimed, and the listener
-  panel is Pending at Karan level.
+- A listening panel of AI-agent raters was briefly collected
+  and reported on 2 Dec 2026; those results were removed on
+  3 Dec 2026 (see the 3 Dec entry below). §A's "not yet
+  collected" stands: no listener ratings exist, no listener MOS
+  is claimed, and the listener panel is Pending at Karan level.
 
 ## [Unreleased] — advanced upgrade round (2026-11-28)
 

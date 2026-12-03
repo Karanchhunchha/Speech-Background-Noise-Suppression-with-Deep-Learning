@@ -48,8 +48,8 @@
   (5 pairs × 5 methods); protocol documented in
   `reports/listening_test/README.md`. Listener ratings
   collection is pending — no listener scores are claimed. (An
-  AI-agent panel was collected later on 2 Dec 2026 and is
-  reported in the README, labelled as an AI-agent panel.)
+  AI-agent panel briefly reported on 2 Dec 2026 was removed on
+  3 Dec 2026.)
 - Documentation aligned with the shipped R1 model: README,
   `REVIEWERGUIDE.md`, `FINAL_SUBMISSION_REPORT.md`,
   `docs/ARCHITECTURE.md`; added `DATASET.md`,

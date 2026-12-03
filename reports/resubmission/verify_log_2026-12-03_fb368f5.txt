@@ -1,0 +1,495 @@
+download_data()
+Downloading test shard (about 133 MB)...
+SHA-256 verified for /MATLAB Drive/p193final/data/downloads/test.parquet
+Extracted 824 test pairs.
+Downloading training shard 1 of 5 (about 445 MB)...
+SHA-256 verified for /MATLAB Drive/p193final/data/downloads/train0.parquet
+Extracted 800 training pairs.
+dir('data'); disp(exist('data/test','dir'))
+
+.          ..         downloads  sample     voicebank  
+
+     0
+
+dir('data/voicebank')
+
+.            ..           clean_test   clean_train  noisy_test   noisy_train  
+
+disp('SNAPSHOT_BEFORE'); f={'reports/metrics_summary.csv','reports/metrics_per_file.csv','reports/metrics_by_snr.csv','models/denoiseNet.mat'}; for k=1:4, s=dir(f{k}); disp([f{k} ' ' num2str(s.bytes)]); end
+SNAPSHOT_BEFORE
+reports/metrics_summary.csv 717
+reports/metrics_per_file.csv 306268
+reports/metrics_by_snr.csv 1771
+models/denoiseNet.mat 297335
+results = run_all_tests()
+Running testToolboxEquivalence
+....
+resample comparison (report only): legacy length 10000, resample length 10000, max abs diff over 10000 samples = 0.0638776
+.
+Done testToolboxEquivalence
+__________
+
+Running test_Baselines
+....
+Done test_Baselines
+__________
+
+Running test_DataSample
+..
+Done test_DataSample
+__________
+
+Running test_EndToEnd
+.
+Done test_EndToEnd
+__________
+
+Running test_ListPairsDatastore
+..
+Done test_ListPairsDatastore
+__________
+
+Running test_Merge
+Merged 2 chunk files into final reports (3 files total).
+    <strong>Method</strong>     <strong>SegSNR_dB</strong>    <strong>SegSNR_Std</strong>    <strong>LSD_dB</strong>    <strong>STOI</strong>    <strong>STOI_Std</strong>
+    <strong>_______</strong>    <strong>_________</strong>    <strong>__________</strong>    <strong>______</strong>    <strong>____</strong>    <strong>________</strong>
+
+    "Noisy"        3            2           12      0.7       0.2   
+    "CNN"          4            2           11      0.8       0.2   
+
+..
+Done test_Merge
+__________
+
+Running test_MetricToolboxAgreement
+..
+Done test_MetricToolboxAgreement
+__________
+
+Running test_Metrics
+......
+Done test_Metrics
+__________
+
+Running test_ModelTypeBranch
+.
+Done test_ModelTypeBranch
+__________
+
+Running test_Network
+.........
+Done test_Network
+__________
+
+Running test_STFT
+.....
+Done test_STFT
+__________
+
+Running test_ToolboxCrossCheck
+.
+Done test_ToolboxCrossCheck
+__________
+
+
+--- TEST SUITE SUMMARY ---
+Passed : 40
+Failed : 0
+Incomplete : 0
+
+results =
+
+  <a href="matlab:helpPopup('logical')" style="font-weight:bold">logical</a>
+
+   1
+
+disp('TEST_TOTALS'); disp(['Passed: ' num2str(40)]); disp(['Failed: ' num2str(0)]); disp(['Incomplete: ' num2str(0)])
+TEST_TOTALS
+Passed: 40
+Failed: 0
+Incomplete: 0
+disp(exist('reports/resubmission','dir'))
+     7
+
+ts = struct('commit','fb368f5a8e1e51a973995ff6e0ab9032ce6f594e','passed',40,'failed',0,'incomplete',0,'runner','run_all_tests()'); js = jsonencode(ts); disp(js)
+{"commit":"fb368f5a8e1e51a973995ff6e0ab9032ce6f594e","passed":40,"failed":0,"incomplete":0,"runner":"run_all_tests()"}
+fid = fopen('reports/resubmission/test_summary.json','w'); fprintf(fid,'%s',js); fclose(fid); disp('JSON_WRITTEN')
+JSON_WRITTEN
+verify_submission()
+=== verify_submission: /MATLAB Drive/p193final ===
+MATLAB 26.2.0.3468271 (R2026b) Update 2 (2026b)
+PASS  product present: MATLAB
+PASS  product present: Deep Learning Toolbox
+PASS  product present: Audio Toolbox
+Running testToolboxEquivalence
+....
+resample comparison (report only): legacy length 10000, resample length 10000, max abs diff over 10000 samples = 0.0638776
+.
+Done testToolboxEquivalence
+__________
+
+Running test_Baselines
+....
+Done test_Baselines
+__________
+
+Running test_DataSample
+..
+Done test_DataSample
+__________
+
+Running test_EndToEnd
+.
+Done test_EndToEnd
+__________
+
+Running test_ListPairsDatastore
+..
+Done test_ListPairsDatastore
+__________
+
+Running test_Merge
+Merged 2 chunk files into final reports (3 files total).
+    <strong>Method</strong>     <strong>SegSNR_dB</strong>    <strong>SegSNR_Std</strong>    <strong>LSD_dB</strong>    <strong>STOI</strong>    <strong>STOI_Std</strong>
+    <strong>_______</strong>    <strong>_________</strong>    <strong>__________</strong>    <strong>______</strong>    <strong>____</strong>    <strong>________</strong>
+
+    "Noisy"        3            2           12      0.7       0.2   
+    "CNN"          4            2           11      0.8       0.2   
+
+..
+Done test_Merge
+__________
+
+Running test_MetricToolboxAgreement
+..
+Done test_MetricToolboxAgreement
+__________
+
+Running test_Metrics
+......
+Done test_Metrics
+__________
+
+Running test_ModelTypeBranch
+.
+Done test_ModelTypeBranch
+__________
+
+Running test_Network
+.........
+Done test_Network
+__________
+
+Running test_STFT
+.....
+Done test_STFT
+__________
+
+Running test_ToolboxCrossCheck
+.
+Done test_ToolboxCrossCheck
+__________
+
+
+--- TEST SUITE SUMMARY ---
+Passed : 40
+Failed : 0
+Incomplete : 0
+PASS  test suite
+Evaluating 8 pairs from VoiceBank-DEMAND standard test set (data/voicebank)
+  8 / 8 files
+             <strong>Method</strong>              <strong>SegSNR_dB</strong>    <strong>SegSNR_Std</strong>    <strong>LSD_dB</strong>     <strong>STOI</strong>      <strong>STOI_Std</strong>    <strong>SISDR_dB</strong>    <strong>SISDR_Std</strong>
+    <strong>_________________________</strong>    <strong>_________</strong>    <strong>__________</strong>    <strong>______</strong>    <strong>_______</strong>    <strong>________</strong>    <strong>________</strong>    <strong>_________</strong>
+
+    "Noisy"                       3.8319        4.6468      13.885    0.92111    0.066848     8.9609      5.9017  
+    "SpectralSubtraction"         4.3391        4.7053      13.153    0.92171    0.066953     9.2544      5.8956  
+    "Wiener"                      5.1155        4.7668      12.659     0.9196    0.066126     9.7141      5.8552  
+    "LogMMSE"                      5.006        4.7687      12.456    0.91982    0.065861     9.6768      5.8685  
+    "CNN"                         7.4501        4.4029      11.643      0.922    0.060645     14.626      5.1029  
+    "EnhanceSpeechPretrained"     1.3035        2.5033       10.37    0.92388    0.050648     4.1517      2.7842  
+
+PASS  committed metrics reproduced on 8 files (worst 0.00 of tolerance)
+PASS  README results table matches metrics_summary.csv
+PASS  no absolute paths in .m/.md files
+PASS  shipped model loads (denoiseNet.mat)
+=== verify_submission: ALL CHECKS PASSED ===
+
+ans =
+
+  <a href="matlab:helpPopup('logical')" style="font-weight:bold">logical</a>
+
+   1
+
+[Warning: Graphics acceleration hardware is unavailable. Graphics quality and performance might be diminished. See <a href="https://www.mathworks.com/support/requirements/matlab-system-requirements.html">MATLAB System Requirements</a>.] 
+txt=fileread('session_log.txt'); lines=splitlines(txt); m=contains(lower(lines),'reproduc'); disp(lines(m))
+    {'PASS  committed metrics reproduced on 8 files (worst 0.00 of tolerance)'}
+
+main()
+Running testToolboxEquivalence
+....
+resample comparison (report only): legacy length 10000, resample length 10000, max abs diff over 10000 samples = 0.0638776
+.
+Done testToolboxEquivalence
+__________
+
+Running test_Baselines
+....
+Done test_Baselines
+__________
+
+Running test_DataSample
+..
+Done test_DataSample
+__________
+
+Running test_EndToEnd
+.
+Done test_EndToEnd
+__________
+
+Running test_ListPairsDatastore
+..
+Done test_ListPairsDatastore
+__________
+
+Running test_Merge
+Merged 2 chunk files into final reports (3 files total).
+    <strong>Method</strong>     <strong>SegSNR_dB</strong>    <strong>SegSNR_Std</strong>    <strong>LSD_dB</strong>    <strong>STOI</strong>    <strong>STOI_Std</strong>
+    <strong>_______</strong>    <strong>_________</strong>    <strong>__________</strong>    <strong>______</strong>    <strong>____</strong>    <strong>________</strong>
+
+    "Noisy"        3            2           12      0.7       0.2   
+    "CNN"          4            2           11      0.8       0.2   
+
+..
+Done test_Merge
+__________
+
+Running test_MetricToolboxAgreement
+..
+Done test_MetricToolboxAgreement
+__________
+
+Running test_Metrics
+......
+Done test_Metrics
+__________
+
+Running test_ModelTypeBranch
+.
+Done test_ModelTypeBranch
+__________
+
+Running test_Network
+.........
+Done test_Network
+__________
+
+Running test_STFT
+.....
+Done test_STFT
+__________
+
+Running test_ToolboxCrossCheck
+.
+Done test_ToolboxCrossCheck
+__________
+
+
+--- TEST SUITE SUMMARY ---
+Passed : 40
+Failed : 0
+Incomplete : 0
+Demo outputs for p232_001 written to /MATLAB Drive/p193final/results/demo
+Demo outputs for p232_105 written to /MATLAB Drive/p193final/results/demo
+Evaluating 824 pairs from VoiceBank-DEMAND standard test set (data/voicebank)
+  100 / 824 files
+  200 / 824 files
+  300 / 824 files
+  400 / 824 files
+  500 / 824 files
+  600 / 824 files
+  700 / 824 files
+  800 / 824 files
+  824 / 824 files
+             <strong>Method</strong>              <strong>SegSNR_dB</strong>    <strong>SegSNR_Std</strong>    <strong>LSD_dB</strong>     <strong>STOI</strong>      <strong>STOI_Std</strong>    <strong>SISDR_dB</strong>    <strong>SISDR_Std</strong>
+    <strong>_________________________</strong>    <strong>_________</strong>    <strong>__________</strong>    <strong>______</strong>    <strong>_______</strong>    <strong>________</strong>    <strong>________</strong>    <strong>_________</strong>
+
+    "Noisy"                        1.5168        4.453      14.499    0.92013    0.071487     8.4455      5.6183  
+    "SpectralSubtraction"          2.0832          4.5      13.597    0.92068     0.07145     8.8746      5.6536  
+    "Wiener"                       2.9945       4.4968      12.707    0.91819    0.071882     9.6171      5.6695  
+    "LogMMSE"                      2.8229       4.5357      12.721    0.91893    0.071541     9.5173      5.6747  
+    "CNN"                          5.2455       3.5545      11.956    0.91727    0.069309     13.657      4.1105  
+    "EnhanceSpeechPretrained"     0.87272       2.5434      10.245    0.92778    0.057734     5.4952      2.6941  
+
+
+MAIN: pipeline finished (stage: all).
+disp('SNAPSHOT_AFTER_MAIN'); for k=1:4, s=dir(f{k}); disp([f{k} ' ' num2str(s.bytes)]); end
+SNAPSHOT_AFTER_MAIN
+reports/metrics_summary.csv 865
+reports/metrics_per_file.csv 391094
+reports/metrics_by_snr.csv 2176
+models/denoiseNet.mat 297335
+disp(exist('reports/sample','dir')); dir('reports/sample')
+     0
+
+'reports/sample' not found. Check the path or file permissions.
+dir('reports'); dir('results/demo')
+
+.                             dns_metrics_per_file.csv      metrics_by_snr.csv            pesq_subset.md                results_chart.png             
+..                            dns_metrics_summary.csv       metrics_per_file.csv          realtime_results.csv          spectrogram_before_after.png  
+EVALUATION.md                 listening_test                metrics_summary.csv           reproduction.md               
+ablation.md                   listening_test_results.csv    metrics_summary_v1.csv        required_products.txt         
+baseline_v1.csv               live_voice_test_results.csv   pesq_results.csv              resubmission                  
+
+
+.                          p232_001_cnn.wav           p232_001_spectrograms.png  p232_105_cnn.wav           p232_105_spectrograms.png  
+..                         p232_001_noisy.wav         p232_001_wiener.wav        p232_105_noisy.wav         p232_105_wiener.wav        
+p232_001_clean.wav         p232_001_specsub.wav       p232_105_clean.wav         p232_105_specsub.wav       
+
+demo_realtime()
+Simulated stream: p232_001, 6 chunks of 4096 samples (256 ms budget each)
+CNN algorithmic look-ahead: one 64-frame segment = 16384 samples = 1.02 s.
+           <strong>Method</strong>            <strong>Mean_ms</strong>    <strong>P95_ms</strong>    <strong>Max_ms</strong>    <strong>Budget_ms</strong>    <strong>RealTimeFactor</strong>
+    <strong>_____________________</strong>    <strong>_______</strong>    <strong>______</strong>    <strong>______</strong>    <strong>_________</strong>    <strong>______________</strong>
+
+    "SpectralSubtraction"    2.0128      4.312     4.312       256         0.0078626   
+    "Wiener"                 1.5097      1.788     1.788       256         0.0058971   
+    "LogMMSE"                7.1518      8.205     8.205       256          0.027937   
+    "CNN"                    12.248     44.241    44.241       256          0.047846   
+
+
+ans =
+
+  4×6 <a href="matlab:helpPopup('table')" style="font-weight:bold">table</a>
+
+           <strong>Method</strong>            <strong>Mean_ms</strong>    <strong>P95_ms</strong>    <strong>Max_ms</strong>    <strong>Budget_ms</strong>    <strong>RealTimeFactor</strong>
+    <strong>_____________________</strong>    <strong>_______</strong>    <strong>______</strong>    <strong>______</strong>    <strong>_________</strong>    <strong>______________</strong>
+
+    "SpectralSubtraction"    2.0128      4.312     4.312       256         0.0078626   
+    "Wiener"                 1.5097      1.788     1.788       256         0.0058971   
+    "LogMMSE"                7.1518      8.205     8.205       256          0.027937   
+    "CNN"                    12.248     44.241    44.241       256          0.047846   
+
+	<a href="matlab:matlab.internal.math.edMsgPublish('ans')">Get insights using Copilot</a>
+
+disp(get(0,'Diary')); disp(dir('session_log.txt').bytes)
+on
+       13397
+
+txt=fileread('session_log.txt'); for w={'SNAPSHOT_BEFORE','ALL CHECKS PASSED','SNAPSHOT_AFTER_MAIN','MAIN: pipeline finished','RealTimeFactor'}, disp([w{1} ' ' num2str(numel(strfind(txt,w{1})))]); end
+SNAPSHOT_BEFORE 2
+ALL CHECKS PASSED 1
+SNAPSHOT_AFTER_MAIN 2
+MAIN: pipeline finished 1
+RealTimeFactor 2
+run_live_voice_test("voice-live-test")
+done test_01 (SNR 0)
+done test_01 (SNR 10)
+done test_01 (SNR 5)
+done test_02 (SNR 0)
+done test_02 (SNR 10)
+done test_02 (SNR 5)
+done test_03 (SNR 0)
+done test_03 (SNR 10)
+done test_03 (SNR 5)
+done test_04 (SNR 0)
+done test_04 (SNR 10)
+done test_04 (SNR 5)
+done test_05 (SNR 0)
+done test_05 (SNR 10)
+done test_05 (SNR 5)
+done test_06 (SNR 0)
+done test_06 (SNR 10)
+done test_06 (SNR 5)
+done test_07 (SNR 0)
+done test_07 (SNR 10)
+done test_07 (SNR 5)
+done test_08 (SNR 0)
+done test_08 (SNR 10)
+done test_08 (SNR 5)
+done test_09 (SNR 0)
+done test_09 (SNR 10)
+done test_09 (SNR 5)
+done test_10 (SNR 0)
+done test_10 (SNR 10)
+done test_10 (SNR 5)
+done test_11 (SNR 0)
+done test_11 (SNR 10)
+done test_11 (SNR 5)
+done test_12 (SNR 0)
+done test_12 (SNR 10)
+done test_12 (SNR 5)
+done test_13 (SNR 0)
+done test_13 (SNR 10)
+done test_13 (SNR 5)
+done test_14 (SNR 0)
+done test_14 (SNR 10)
+done test_14 (SNR 5)
+done test_15 (SNR 0)
+done test_15 (SNR 10)
+done test_15 (SNR 5)
+
+Wrote /MATLAB Drive/p193final/reports/live_voice_test_results.csv (225 rows)
+
+--- Target SNR 0 dB ---
+Noisy                SegSNR -0.22 | LSD 38.08 | STOI 0.936 | SI-SDR  0.01
+SpectralSubtraction  SegSNR  0.46 | LSD 36.65 | STOI 0.937 | SI-SDR  0.28
+Wiener               SegSNR  1.54 | LSD 35.50 | STOI 0.937 | SI-SDR  0.74
+LogMMSE              SegSNR  1.25 | LSD 36.06 | STOI 0.937 | SI-SDR  0.69
+CNN                  SegSNR  4.80 | LSD 34.36 | STOI 0.936 | SI-SDR  7.59
+
+--- Target SNR 5 dB ---
+Noisy                SegSNR  3.12 | LSD 34.72 | STOI 0.965 | SI-SDR  5.01
+SpectralSubtraction  SegSNR  3.83 | LSD 33.27 | STOI 0.965 | SI-SDR  5.27
+Wiener               SegSNR  4.84 | LSD 32.29 | STOI 0.965 | SI-SDR  5.72
+LogMMSE              SegSNR  4.63 | LSD 32.72 | STOI 0.965 | SI-SDR  5.68
+CNN                  SegSNR  6.83 | LSD 31.52 | STOI 0.963 | SI-SDR 11.09
+
+--- Target SNR 10 dB ---
+Noisy                SegSNR  7.70 | LSD 32.57 | STOI 0.980 | SI-SDR 10.00
+SpectralSubtraction  SegSNR  8.39 | LSD 31.18 | STOI 0.980 | SI-SDR 10.23
+Wiener               SegSNR  9.23 | LSD 30.42 | STOI 0.980 | SI-SDR 10.63
+LogMMSE              SegSNR  9.03 | LSD 30.78 | STOI 0.980 | SI-SDR 10.59
+CNN                  SegSNR  9.23 | LSD 29.78 | STOI 0.977 | SI-SDR 14.17
+
+ans =
+
+  225×7 <a href="matlab:helpPopup('table')" style="font-weight:bold">table</a>
+
+      <strong>File</strong>       <strong>TargetSNR_dB</strong>           <strong>Method</strong>            <strong>SegSNR_dB</strong>    <strong>LSD_dB</strong>     <strong>STOI</strong>      <strong>SISDR_dB</strong> 
+    <strong>_________</strong>    <strong>____________</strong>    <strong>_____________________</strong>    <strong>_________</strong>    <strong>______</strong>    <strong>_______</strong>    <strong>_________</strong>
+
+    "test_01"         0          "Noisy"                   -1.7832       41.5     0.8994    -0.059828
+    "test_01"         0          "SpectralSubtraction"     -1.4425     39.974    0.90047      0.22123
+    "test_01"         0          "Wiener"                 -0.84447     38.555     0.8998      0.77466
+    "test_01"         0          "LogMMSE"                -0.90683     39.227    0.90027      0.72484
+    "test_01"         0          "CNN"                       2.784     37.223    0.90036       6.2022
+
+        :             :                    :                  :          :          :           :    
+
+    "test_15"         5          "Noisy"                    2.8186     30.874    0.93357        5.018
+    "test_15"         5          "SpectralSubtraction"      3.6926     29.975    0.93372       5.1551
+    "test_15"         5          "Wiener"                   4.6076     30.667    0.93382       5.4011
+    "test_15"         5          "LogMMSE"                  4.3842     29.797    0.93382       5.3919
+    "test_15"         5          "CNN"                      4.3361     27.358    0.93551       10.626
+
+	<a href="matlab:if exist('ans','var') && istabular(ans),displayWholeObj(ans,'ans'),else,fprintf('Unable to display table variable ''ans'' because it no longer exists.\n');end">Display all 225 rows</a>
+	<a href="matlab:matlab.internal.math.edMsgPublish('ans')">Get insights using Copilot</a>
+
+disp('LIVE_CNN_SISDR_BY_SNR'); u=unique(ans.TargetSNR_dB); disp(u'); for k=1:numel(u), r=strcmp(ans.Method,'CNN') & ans.TargetSNR_dB==u(k); disp(['SNR ' num2str(u(k)) ' n=' num2str(sum(r)) ' CNN_SISDR_mean=' num2str(mean(ans.SISDR_dB(r)))]); end
+LIVE_CNN_SISDR_BY_SNR
+     0     5    10
+
+SNR 0 n=15 CNN_SISDR_mean=7.5916
+SNR 5 n=15 CNN_SISDR_mean=11.0876
+SNR 10 n=15 CNN_SISDR_mean=14.1656
+disp('SNAPSHOT_AFTER'); for k=1:4, s=dir(f{k}); disp([f{k} ' ' num2str(s.bytes)]); end
+SNAPSHOT_AFTER
+reports/metrics_summary.csv 865
+reports/metrics_per_file.csv 391094
+reports/metrics_by_snr.csv 2176
+models/denoiseNet.mat 297335
+disp('DIARY_STOPPING'); diary off; disp(get(0,'Diary')); disp(dir('session_log.txt').bytes)
+DIARY_STOPPING
+
+commit: fb368f5a8e1e51a973995ff6e0ab9032ce6f594e

@@ -47,8 +47,8 @@ reviewer-facing self-check is `verify_submission()` (one command).
 - [ ] Publish the v1.0.0 release from `RELEASENOTES.md`
 - [ ] Collect listener-panel listening ratings
       (`tools/make_listening_test.m`), then run
-      `tools/analyze_listening_test.m` — an AI-agent panel was
-      collected and committed on 2 Dec 2026 as a labelled
-      supplement; the listener panel itself is still outstanding
+      `tools/analyze_listening_test.m` — the listener panel is
+      still outstanding (an AI-agent panel briefly reported on
+      2 Dec 2026 was removed on 3 Dec 2026)
 - [ ] Hub submission form (registration confirmed 2026-11-27;
       solution deadline 27 March 2027)

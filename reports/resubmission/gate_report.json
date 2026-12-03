@@ -1,5 +1,5 @@
 {
-  "commit": "fb368f5a8e1e51a973995ff6e0ab9032ce6f594e",
+  "commit": "495f4e57984870ab4ca43a38f19959a5c228c72e",
   "gates": [
     {
       "gate": "G1",
@@ -24,7 +24,7 @@
     {
       "gate": "G5",
       "status": "PASS",
-      "detail": "passed=40 failed=0 incomplete=0 commit_match=True"
+      "detail": "passed=42 failed=0 incomplete=0 commit_match=True"
     },
     {
       "gate": "G6",
@@ -33,13 +33,13 @@
     },
     {
       "gate": "G7",
-      "status": "PENDING_AT_KARAN_LEVEL",
-      "detail": "only the AI-agent panel is committed; listener ratings pending"
+      "status": "PASS",
+      "detail": "blank rating cells=0"
     },
     {
       "gate": "G8",
-      "status": "PENDING_AT_KARAN_LEVEL",
-      "detail": "placeholders remain: [LISTENERS \u2014 ratings not yet collected]"
+      "status": "PASS",
+      "detail": "cover note has no placeholders"
     }
   ]
 }

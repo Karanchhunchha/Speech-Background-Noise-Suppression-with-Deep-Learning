@@ -35,7 +35,11 @@ function results = analyze_listening_test(varargin)
     methods = unique(joined.Method, 'stable');
     rows = {};
     for m = 1:numel(methods)
-        r = joined.Rating_1_to_5(joined.Method == methods(m));
+        % readtable may import Method as string or as cellstr depending
+        % on the file; compare as strings so both work (a cellstr ==
+        % comparison errors, which hid behind the empty-sheet path
+        % until real ratings were analysed — audit 3 Dec 2026).
+        r = joined.Rating_1_to_5(string(joined.Method) == string(methods(m)));
         n = numel(r);
         mu = mean(r);
         if n > 1

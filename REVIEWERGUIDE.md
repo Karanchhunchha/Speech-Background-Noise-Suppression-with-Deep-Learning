@@ -13,7 +13,7 @@ main()                   % single entry point: tests → demo → evaluation
 or stage by stage:
 
 ```matlab
-ok = run_all_tests()     % the test suite (40 test methods), sample data only, no downloads
+ok = run_all_tests()     % the test suite (42 test methods), sample data only, no downloads
 demo_denoise()           % before/after .wav files + spectrograms in results/demo/
 ```
 
@@ -36,7 +36,7 @@ summary = evaluate_models()   % rewrites reports/metrics_*.csv and reports/EVALU
 
 | Claim | Evidence |
 |---|---|
-| The pipeline runs end to end | `run_all_tests()` — 40 test methods incl. an end-to-end chain on a real sample pair. The suite stood at 30 tests for the pre-Section-6 verification (2 Dec 2026) and has since grown; the latest run record is `reports/resubmission/test_summary.json` |
+| The pipeline runs end to end | `run_all_tests()` — 42 test methods incl. an end-to-end chain on a real sample pair. The suite stood at 30 tests for the pre-Section-6 verification (2 Dec 2026) and has since grown; the latest run record is `reports/resubmission/test_summary.json` |
 | The CNN beats the classical baselines on segmental SNR, LSD and SI-SDR; its STOI gap to the noisy input is 0.003 (0.917 vs 0.920 — see the README) | `reports/EVALUATION.md`, `reports/metrics_summary.csv` (means over the full test set), `reports/metrics_per_file.csv` (every file, auditable) |
 | The metrics are trustworthy | The **reported** STOI and SI-SDR come from the Audio Toolbox functions `stoi` / `sisnr` (`evaluate_models.m`, `tools/evaluate_dns.m`); evaluation errors loudly if they are unavailable. The project's own implementations are kept as cross-checks: `tests/test_Metrics.m` (STOI(x, x) = 1, STOI falls as noise rises, LSD(x, x) = 0, segmental SNR of a perfect estimate = clip maximum) and a cross-validation of `stoiScore` against the reference algorithm (pystoi): agreement within 0.0005 on all 8 sample pairs — see the `stoiScore` header for the window-length bug this caught |
 | No test-set leakage | Training pairs come only from the corpus's 28-speaker training set; the test set's two speakers (p232, p257) never appear in training. `download_data.m` keeps the splits in separate folders and `prepare_training_data.m` reads only the training folders |

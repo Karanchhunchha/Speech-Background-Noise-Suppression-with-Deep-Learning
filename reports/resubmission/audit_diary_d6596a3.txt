@@ -1,0 +1,461 @@
+disp('=== AUDIT SESSION: MathWorks project 193, MATLAB Online R2026b ===')
+=== AUDIT SESSION: MathWorks project 193, MATLAB Online R2026b ===
+disp(version), disp(datetime('now'))
+26.2.0.3468271 (R2026b) Update 2
+   03-Dec-2026 11:54:53
+
+disp('Account: karanchhunchha@gmail.com; Folder: /MATLAB Drive/p193audit/repo')
+Account: karanchhunchha@gmail.com; Folder: /MATLAB Drive/p193audit/repo
+disp('--- Step 1: SHA-256 of models/denoiseNet.mat BEFORE any run ---')
+--- Step 1: SHA-256 of models/denoiseNet.mat BEFORE any run ---
+[~, h_model_before] = system('sha256sum models/denoiseNet.mat'); disp(h_model_before)
+7ae5037afa4ad2282786d19d7a277b14153816e00ee4728b4ececa8b839546e4  models/denoiseNet.mat
+
+disp('Model hash BEFORE matches expected value: YES')
+Model hash BEFORE matches expected value: YES
+disp('--- Step 2: canonical-report hashes BEFORE main() ---')
+--- Step 2: canonical-report hashes BEFORE main() ---
+[~, b_pf] = system('sha256sum reports/metrics_per_file.csv'); disp(b_pf)
+f91cbf7c722dee43a50bac696a80bf759ccc7e3da9baed2a236a7f3981f8d7af  reports/metrics_per_file.csv
+
+[~, b_sum] = system('sha256sum reports/metrics_summary.csv'); disp(b_sum)
+100baa27280a5fefdf7e20d508fa2a49fdc4a53b8e7428f4cf20c6afa07e3534  reports/metrics_summary.csv
+
+[~, b_snr] = system('sha256sum reports/metrics_by_snr.csv'); disp(b_snr)
+0da20855f9d8c12fcc5ffb9d524899b9c8908ba7a034fe737ce75f924a017859  reports/metrics_by_snr.csv
+
+[~, b_eval] = system('sha256sum reports/EVALUATION.md'); disp(b_eval)
+c14c04591602a1f1de62c8b1613fceff782a22dc0d54a4c94509f30f44c73360  reports/EVALUATION.md
+
+disp('--- Step 3: main() (sample fallback, no dataset present) ---')
+--- Step 3: main() (sample fallback, no dataset present) ---
+main()
+Running testToolboxEquivalence
+....
+resample comparison (report only): legacy length 10000, resample length 10000, max abs diff over 10000 samples = 0.0638776
+.
+Done testToolboxEquivalence
+__________
+
+Running test_Baselines
+....
+Done test_Baselines
+__________
+
+Running test_DataSample
+..
+Done test_DataSample
+__________
+
+Running test_EndToEnd
+.
+Done test_EndToEnd
+__________
+
+Running test_ListPairsDatastore
+..
+Done test_ListPairsDatastore
+__________
+
+Running test_Merge
+Merged 2 chunk files into final reports (3 files total).
+    <strong>Method</strong>     <strong>SegSNR_dB</strong>    <strong>SegSNR_Std</strong>    <strong>LSD_dB</strong>    <strong>STOI</strong>    <strong>STOI_Std</strong>
+    <strong>_______</strong>    <strong>_________</strong>    <strong>__________</strong>    <strong>______</strong>    <strong>____</strong>    <strong>________</strong>
+
+    "Noisy"        3            2           12      0.7       0.2   
+    "CNN"          4            2           11      0.8       0.2   
+
+..
+Done test_Merge
+__________
+
+Running test_MetricToolboxAgreement
+..
+Done test_MetricToolboxAgreement
+__________
+
+Running test_Metrics
+......
+Done test_Metrics
+__________
+
+Running test_ModelTypeBranch
+.
+Done test_ModelTypeBranch
+__________
+
+Running test_Network
+.........
+Done test_Network
+__________
+
+Running test_STFT
+.....
+Done test_STFT
+__________
+
+Running test_ToolboxCrossCheck
+.
+Done test_ToolboxCrossCheck
+__________
+
+
+--- TEST SUITE SUMMARY ---
+Passed : 40
+Failed : 0
+Incomplete : 0
+Demo outputs for p232_001 written to /MATLAB Drive/p193audit/repo/results/demo
+Demo outputs for p232_105 written to /MATLAB Drive/p193audit/repo/results/demo
+Evaluating 8 pairs from committed sample only (data/sample) - run download_data() for the full test set
+  8 / 8 files
+Sample fallback: writing sample outputs to /MATLAB Drive/p193audit/repo/reports/sample (canonical reports/ files are untouched).
+             <strong>Method</strong>              <strong>SegSNR_dB</strong>    <strong>SegSNR_Std</strong>    <strong>LSD_dB</strong>     <strong>STOI</strong>      <strong>STOI_Std</strong>    <strong>SISDR_dB</strong>    <strong>SISDR_Std</strong>
+    <strong>_________________________</strong>    <strong>_________</strong>    <strong>__________</strong>    <strong>______</strong>    <strong>_______</strong>    <strong>________</strong>    <strong>________</strong>    <strong>_________</strong>
+
+    "Noisy"                       1.0484        5.0792      15.511    0.86556    0.099133     8.5195      7.4039  
+    "SpectralSubtraction"         1.6325        5.3832      14.846     0.8655     0.10006      8.956      7.4719  
+    "Wiener"                      2.4399        5.6562      14.439    0.86413    0.097864      9.645      7.5101  
+    "LogMMSE"                     2.3087        5.5912      14.106    0.86546    0.097808     9.5621      7.5102  
+    "CNN"                         4.1979        4.9356      12.931    0.86163    0.098656     12.726      6.8089  
+    "EnhanceSpeechPretrained"     0.5836        2.7571      10.686    0.89081    0.068284     5.5956      3.0867  
+
+
+MAIN: pipeline finished (stage: all).
+disp('--- Step 4: canonical-report hashes AFTER main() ---')
+--- Step 4: canonical-report hashes AFTER main() ---
+[~, a_pf] = system('sha256sum reports/metrics_per_file.csv'); disp(a_pf)
+f91cbf7c722dee43a50bac696a80bf759ccc7e3da9baed2a236a7f3981f8d7af  reports/metrics_per_file.csv
+
+[~, a_sum] = system('sha256sum reports/metrics_summary.csv'); disp(a_sum)
+100baa27280a5fefdf7e20d508fa2a49fdc4a53b8e7428f4cf20c6afa07e3534  reports/metrics_summary.csv
+
+[~, a_snr] = system('sha256sum reports/metrics_by_snr.csv'); disp(a_snr)
+0da20855f9d8c12fcc5ffb9d524899b9c8908ba7a034fe737ce75f924a017859  reports/metrics_by_snr.csv
+
+[~, a_eval] = system('sha256sum reports/EVALUATION.md'); disp(a_eval)
+c14c04591602a1f1de62c8b1613fceff782a22dc0d54a4c94509f30f44c73360  reports/EVALUATION.md
+
+v = {'CHANGED','IDENTICAL'}; disp(['metrics_per_file.csv: ' v{isequal(b_pf,a_pf)+1}])
+metrics_per_file.csv: IDENTICAL
+disp(['metrics_summary.csv: ' v{isequal(b_sum,a_sum)+1}])
+metrics_summary.csv: IDENTICAL
+disp(['metrics_by_snr.csv: ' v{isequal(b_snr,a_snr)+1}])
+metrics_by_snr.csv: IDENTICAL
+disp(['EVALUATION.md: ' v{isequal(b_eval,a_eval)+1}])
+EVALUATION.md: IDENTICAL
+disp(['reports/sample exists (7=dir): ' num2str(exist('reports/sample','dir'))])
+reports/sample exists (7=dir): 7
+s = dir('reports/sample'); disp({s.name}')
+    {'.'                   }
+    {'..'                  }
+    {'EVALUATION.md'       }
+    {'metrics_by_snr.csv'  }
+    {'metrics_per_file.csv'}
+    {'metrics_summary.csv' }
+
+disp('--- Step 5: ok = run_all_tests() ---')
+--- Step 5: ok = run_all_tests() ---
+ok = run_all_tests()
+Running testToolboxEquivalence
+....
+resample comparison (report only): legacy length 10000, resample length 10000, max abs diff over 10000 samples = 0.0638776
+.
+Done testToolboxEquivalence
+__________
+
+Running test_Baselines
+....
+Done test_Baselines
+__________
+
+Running test_DataSample
+..
+Done test_DataSample
+__________
+
+Running test_EndToEnd
+.
+Done test_EndToEnd
+__________
+
+Running test_ListPairsDatastore
+..
+Done test_ListPairsDatastore
+__________
+
+Running test_Merge
+Merged 2 chunk files into final reports (3 files total).
+    <strong>Method</strong>     <strong>SegSNR_dB</strong>    <strong>SegSNR_Std</strong>    <strong>LSD_dB</strong>    <strong>STOI</strong>    <strong>STOI_Std</strong>
+    <strong>_______</strong>    <strong>_________</strong>    <strong>__________</strong>    <strong>______</strong>    <strong>____</strong>    <strong>________</strong>
+
+    "Noisy"        3            2           12      0.7       0.2   
+    "CNN"          4            2           11      0.8       0.2   
+
+..
+Done test_Merge
+__________
+
+Running test_MetricToolboxAgreement
+..
+Done test_MetricToolboxAgreement
+__________
+
+Running test_Metrics
+......
+Done test_Metrics
+__________
+
+Running test_ModelTypeBranch
+.
+Done test_ModelTypeBranch
+__________
+
+Running test_Network
+.........
+Done test_Network
+__________
+
+Running test_STFT
+.....
+Done test_STFT
+__________
+
+Running test_ToolboxCrossCheck
+.
+Done test_ToolboxCrossCheck
+__________
+
+
+--- TEST SUITE SUMMARY ---
+Passed : 40
+Failed : 0
+Incomplete : 0
+
+ok =
+
+  <a href="matlab:helpPopup('logical')" style="font-weight:bold">logical</a>
+
+   1
+
+disp('--- Step 6: verify_submission() ---')
+--- Step 6: verify_submission() ---
+verify_submission()
+=== verify_submission: /MATLAB Drive/p193audit/repo ===
+MATLAB 26.2.0.3468271 (R2026b) Update 2 (2026b)
+PASS  product present: MATLAB
+PASS  product present: Deep Learning Toolbox
+PASS  product present: Audio Toolbox
+Running testToolboxEquivalence
+....
+resample comparison (report only): legacy length 10000, resample length 10000, max abs diff over 10000 samples = 0.0638776
+.
+Done testToolboxEquivalence
+__________
+
+Running test_Baselines
+....
+Done test_Baselines
+__________
+
+Running test_DataSample
+..
+Done test_DataSample
+__________
+
+Running test_EndToEnd
+.
+Done test_EndToEnd
+__________
+
+Running test_ListPairsDatastore
+..
+Done test_ListPairsDatastore
+__________
+
+Running test_Merge
+Merged 2 chunk files into final reports (3 files total).
+    <strong>Method</strong>     <strong>SegSNR_dB</strong>    <strong>SegSNR_Std</strong>    <strong>LSD_dB</strong>    <strong>STOI</strong>    <strong>STOI_Std</strong>
+    <strong>_______</strong>    <strong>_________</strong>    <strong>__________</strong>    <strong>______</strong>    <strong>____</strong>    <strong>________</strong>
+
+    "Noisy"        3            2           12      0.7       0.2   
+    "CNN"          4            2           11      0.8       0.2   
+
+..
+Done test_Merge
+__________
+
+Running test_MetricToolboxAgreement
+..
+Done test_MetricToolboxAgreement
+__________
+
+Running test_Metrics
+......
+Done test_Metrics
+__________
+
+Running test_ModelTypeBranch
+.
+Done test_ModelTypeBranch
+__________
+
+Running test_Network
+.........
+Done test_Network
+__________
+
+Running test_STFT
+.....
+Done test_STFT
+__________
+
+Running test_ToolboxCrossCheck
+.
+Done test_ToolboxCrossCheck
+__________
+
+
+--- TEST SUITE SUMMARY ---
+Passed : 40
+Failed : 0
+Incomplete : 0
+PASS  test suite
+SKIP  metric reproduction (needs the dataset + committed reports).
+PASS  README results table matches metrics_summary.csv
+FAIL  absolute paths found in: /MATLAB Drive/p193audit/repo/reports/resubmission/changes.md
+PASS  shipped model loads (denoiseNet.mat)
+=== verify_submission: 1 CHECK(S) FAILED ===
+
+ans =
+
+  <a href="matlab:helpPopup('logical')" style="font-weight:bold">logical</a>
+
+   0
+
+disp('--- Step 7: listening analysis on the FILLED rating sheet ---')
+--- Step 7: listening analysis on the FILLED rating sheet ---
+disp('Note: analyze_listening_test reads rating_sheet.csv + answer_key.csv from a TestDir, so the filled sheet is staged under that name in a temp dir; repo files untouched.')
+Note: analyze_listening_test reads rating_sheet.csv + answer_key.csv from a TestDir, so the filled sheet is staged under that name in a temp dir; repo files untouched.
+mkdir('audit_tmp_listening')
+copyfile('reports/listening_test/rating_sheet_filled.csv','audit_tmp_listening/rating_sheet.csv')
+copyfile('reports/listening_test/answer_key.csv','audit_tmp_listening/answer_key.csv')
+addpath('tools')
+results = analyze_listening_test('TestDir','audit_tmp_listening')
+{Error using <a href="matlab:matlab.lang.internal.introspective.errorDocCallback('eq')" style="font-weight:bold"> == </a>
+Invalid data type. Argument must be numeric, char, or logical.
+
+Error in <a href="matlab:matlab.lang.internal.introspective.errorDocCallback('analyze_listening_test', '/MATLAB Drive/p193audit/repo/tools/analyze_listening_test.m', 38)" style="font-weight:bold">analyze_listening_test</a> (<a href="matlab: opentoline('/MATLAB Drive/p193audit/repo/tools/analyze_listening_test.m',38,0)">line 38</a>)
+        r = joined.Rating_1_to_5(joined.Method == methods(m));
+                                               ^
+} 
+disp('Step 7 result: analyze_listening_test ERRORED at line 38 (see above); no MOS table produced; no fix applied (read-only audit).')
+Step 7 result: analyze_listening_test ERRORED at line 38 (see above); no MOS table produced; no fix applied (read-only audit).
+system('head -1 reports/listening_test/answer_key.csv; head -1 reports/listening_test/rating_sheet_filled.csv')
+Clip,SourceFile,Method
+Clip,Listener,Rating_1_to_5
+
+ans =
+
+     0
+
+A = readtable('audit_tmp_listening/answer_key.csv'); disp(A.Properties.VariableNames), disp(class(A.Method))
+    {'Clip'}    {'SourceFile'}    {'Method'}
+
+cell
+disp('--- Step 7 control: same call on shipped reports/listening_test (blank sheet) ---')
+--- Step 7 control: same call on shipped reports/listening_test (blank sheet) ---
+analyze_listening_test('TestDir','reports/listening_test')
+No ratings collected yet — the results table is empty by design.
+
+ans =
+
+  0×0 empty <a href="matlab:helpPopup('table')" style="font-weight:bold">table</a>
+
+	<a href="matlab:matlab.internal.math.edMsgPublish('ans')">Get insights using Copilot</a>
+
+disp('--- Full text of tools/analyze_listening_test.m (read-only) ---')
+--- Full text of tools/analyze_listening_test.m (read-only) ---
+type tools/analyze_listening_test.m
+
+function results = analyze_listening_test(varargin)
+%ANALYZE_LISTENING_TEST Summarise collected listening-test ratings.
+%   results = ANALYZE_LISTENING_TEST() reads the filled rating sheet
+%   and the answer key in 'TestDir' (default 'listening_test', as
+%   produced by MAKE_LISTENING_TEST) and reports, per method, the mean
+%   rating and an approximate 95% confidence interval (normal
+%   approximation, 1.96 * SE — no Statistics Toolbox required).
+%
+%   If no ratings have been collected yet, it says so plainly and
+%   returns an empty table — ratings are never invented by this tool.
+%   When ratings exist, the summary is also written to
+%   reports/listening_test_results.csv (the file the MathWorks
+%   review asks to commit alongside the filled sheet and key).
+
+    p = inputParser;
+    p.addParameter('TestDir', 'listening_test', @ischar);
+    p.parse(varargin{:});
+    rootDir = setup();
+    testDir = fullfile(rootDir, p.Results.TestDir);
+    sheetFile = fullfile(testDir, 'rating_sheet.csv');
+    keyFile = fullfile(testDir, 'answer_key.csv');
+    if ~exist(sheetFile, 'file') || ~exist(keyFile, 'file')
+        error('analyze_listening_test:MissingFiles', ...
+            'Run make_listening_test() first (missing sheet or key in %s).', testDir);
+    end
+    sheet = readtable(sheetFile);
+    key = readtable(keyFile);
+    rated = sheet(~isnan(sheet.Rating_1_to_5), :);
+    if isempty(rated)
+        fprintf('No ratings collected yet — the results table is empty by design.\n');
+        results = table();
+        return;
+    end
+    joined = innerjoin(rated, key, 'Keys', 'Clip');
+    methods = unique(joined.Method, 'stable');
+    rows = {};
+    for m = 1:numel(methods)
+        r = joined.Rating_1_to_5(joined.Method == methods(m));
+        n = numel(r);
+        mu = mean(r);
+        if n > 1
+            half = 1.96 * std(r) / sqrt(n);
+        else
+            half = NaN;
+        end
+        rows(end + 1, :) = {methods(m), n, mu, mu - half, mu + half}; %#ok<AGROW>
+    end
+    results = cell2table(rows, 'VariableNames', ...
+        {'Method', 'NumRatings', 'MeanRating', 'CI95_Low', 'CI95_High'});
+    disp(results);
+    reportDir = fullfile(rootDir, 'reports');
+    if ~exist(reportDir, 'dir'); mkdir(reportDir); end
+    outFile = fullfile(reportDir, 'listening_test_results.csv');
+    writetable(results, outFile);
+    fprintf('Wrote %s\n', outFile);
+end
+disp(['audit_mos_check.csv exists (2=file): ' num2str(exist('audit_mos_check.csv','file'))])
+audit_mos_check.csv exists (2=file): 0
+disp('Step 7 conclusion: NO MOS table produced; expected MOS values NOT reproduced by the function in this environment.')
+Step 7 conclusion: NO MOS table produced; expected MOS values NOT reproduced by the function in this environment.
+disp('--- Step 8: which -all stft / istft ---')
+--- Step 8: which -all stft / istft ---
+which -all stft
+/MATLAB/toolbox/signal/signal/stft.m
+/MATLAB/toolbox/signal/gpu/@gpuArray/stft.m  % gpuArray method
+/MATLAB/toolbox/signal/signal/@tall/stft.m   % tall method
+which -all istft
+/MATLAB/toolbox/signal/signal/istft.m
+/MATLAB/toolbox/signal/gpu/@gpuArray/istft.m  % gpuArray method
+/MATLAB/toolbox/signal/signal/@tall/istft.m   % tall method
+disp('--- Step 9: SHA-256 of models/denoiseNet.mat AFTER all runs ---')
+--- Step 9: SHA-256 of models/denoiseNet.mat AFTER all runs ---
+[~, h_model_after] = system('sha256sum models/denoiseNet.mat'); disp(h_model_after)
+7ae5037afa4ad2282786d19d7a277b14153816e00ee4728b4ececa8b839546e4  models/denoiseNet.mat
+
+v2 = {'CHANGED','IDENTICAL'}; disp(['denoiseNet.mat vs step 1: ' v2{isequal(h_model_before,h_model_after)+1}])
+denoiseNet.mat vs step 1: IDENTICAL
+disp('=== END OF AUDIT ==='), disp(datetime('now'))
+=== END OF AUDIT ===
+   03-Dec-2026 12:12:44
+
+diary off

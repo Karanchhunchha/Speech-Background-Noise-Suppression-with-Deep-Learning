@@ -270,14 +270,12 @@ the tooling and protocol are ready, but the ratings themselves
 must come from real listeners and are not yet collected — no
 MOS is claimed.
 
-**Postscript (2 Dec 2026, later the same day):** a first
-listening panel — five AI-agent raters, 125 ratings — was
-collected and committed after this addendum was written; it is
-reported in the README and `reports/listening_test_results.csv`,
-labelled as an AI-agent panel wherever it appears (CNN MOS
-4.04). It is a supplement, not the listener panel: where this
-report says no MOS is claimed, that stands for listener
-ratings, which remain Pending at Karan level.
+**Postscript (2 Dec 2026, later the same day; corrected
+3 Dec 2026):** an AI-agent panel was briefly collected and
+reported after this addendum was written; those results were
+removed on 3 Dec 2026, because a subjective evaluation must
+come from listeners. Where this report says no MOS is claimed,
+that stands: listener ratings remain Pending at Karan level.
 
 ---
 
@@ -331,3 +329,13 @@ MATLAB Online (R2026b) against commit `0ae7f08`:
   every SNR (e.g. at 0 dB, SI-SDR 7.59 vs 0.01 for the noisy
   input). Full record: `reports/live_voice_test_results.csv`,
   summarised in the README.
+
+**Final audit addendum (3 Dec 2026, later):** the suite has since
+grown to **42 test methods** (two listening-analysis regression
+tests added after the audit found the analysis tool errored on a
+filled sheet). The final audit run on commit `495f4e5` —
+`reports/resubmission/test_summary.json` and
+`verify_log.txt` — records **42 passed / 0 failed / 0
+incomplete** and `verify_submission` **ALL CHECKS PASSED**; the
+project's own `analyze_listening_test` reproduces the committed
+MOS table exactly (see `reports/resubmission/audit_diary_495f4e5.txt`).

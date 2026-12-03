@@ -90,7 +90,7 @@ if ts.exists():
     # (was 30 before them). Karan approved updating this bound on
     # 2026-12-03; the check itself (all pass, none incomplete, log
     # written for the current commit) is unchanged.
-    ok = (d.get("passed") == 40 and d.get("failed") == 0 and
+    ok = (d.get("passed") == 42 and d.get("failed") == 0 and
           d.get("incomplete") == 0 and d.get("commit") == head())
     add("G5", "PASS" if ok else "FAIL",
         f"passed={d.get('passed')} failed={d.get('failed')} "

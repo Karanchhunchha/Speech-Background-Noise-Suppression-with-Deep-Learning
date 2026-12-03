@@ -1,6 +1,6 @@
-Method,MOS,Std,NumRatings,Panel
-Noisy,3.04,0.98,25,5 AI-agent raters
-SpectralSubtraction,3.20,0.96,25,5 AI-agent raters
-Wiener,3.76,0.97,25,5 AI-agent raters
-LogMMSE,3.60,0.91,25,5 AI-agent raters
-CNN,4.04,1.34,25,5 AI-agent raters
+Method,NumRatings,MeanRating,CI95_Low,CI95_High
+Noisy,50,3.8000,3.4984,4.1016
+SpectralSubtraction,50,3.7600,3.5061,4.0139
+Wiener,50,3.5000,3.1920,3.8080
+LogMMSE,50,3.8800,3.6448,4.1152
+CNN,50,3.5600,3.3149,3.8051

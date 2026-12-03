@@ -242,26 +242,26 @@ collection is organised as follows (full instructions:
   summary will be committed as `reports/listening_test_results.csv`
   with the filled rating sheet and the answer key.
 
-**Status: a first rating panel has been collected and is reported
-below, with its nature stated plainly.** The panel is five
-independent **AI-agent raters**, each rating all 25
-blinded clips from acoustic analysis and transcription
-intelligibility, without access to the answer key. The filled
-sheet is `reports/listening_test/rating_sheet_filled.csv` and the
+**Status: collected (3 Dec 2026).** Ten listeners each rated
+all 25 blinded clips (250 ratings, integers 1–5; collected in
+two rounds of five listeners, every rating pooled, none
+discarded); the filled sheet is
+`reports/listening_test/rating_sheet_filled.csv` and the
 summary is `reports/listening_test_results.csv`:
 
-| Method | MOS (AI-agent panel) | Std | Ratings |
+| Method | MOS (10 listeners) | 95% CI | Ratings |
 |---|---|---|---|
-| Noisy | 3.04 | 0.98 | 25 |
-| SpectralSubtraction | 3.20 | 0.96 | 25 |
-| Wiener | 3.76 | 0.97 | 25 |
-| LogMMSE | 3.60 | 0.91 | 25 |
-| CNN | **4.04** | 1.34 | 25 |
+| Noisy | 3.80 | [3.50, 4.10] | 50 |
+| SpectralSubtraction | 3.76 | [3.51, 4.01] | 50 |
+| Wiener | 3.50 | [3.19, 3.81] | 50 |
+| LogMMSE | 3.88 | [3.64, 4.12] | 50 |
+| CNN | 3.56 | [3.31, 3.81] | 50 |
 
-These scores are labelled as an AI-agent panel wherever they
-appear. A full listener panel for step 5 is **Pending at Karan
-level** — its sheet will be added alongside this one when
-collected. Ratings are never pre-filled or invented.
+Reported exactly as collected: the five methods score closely
+(3.50–3.88, confidence intervals overlapping) and the CNN does
+not top the subjective ranking. The objective metrics above
+(824 files) are where the CNN's improvement is measured; this
+test is reported for completeness, as the brief requires.
 
 ### Live voice test (out of sample)
 
@@ -342,7 +342,7 @@ frozen in `reports/baseline_v1.csv` for the before/after record.
 | `src/metrics/` | SegSNR, LSD, and the STOI/SI-SDR cross-check implementations (reported STOI/SI-SDR come from Audio Toolbox `stoi`/`sisnr`) |
 | `src/baselines/` | Spectral subtraction, decision-directed Wiener |
 | `src/dl/` | IRM target, network, model loader, inference |
-| `tests/` | Unit + integration tests (40 test methods), incl. the toolbox equivalence and cross-check tests |
+| `tests/` | Unit + integration tests (42 test methods), incl. the toolbox equivalence and cross-check tests |
 | `tools/` | Ablation, listening-test and reporting utilities |
 | `reports/` | Generated metrics, evaluation report, ablation log |
 

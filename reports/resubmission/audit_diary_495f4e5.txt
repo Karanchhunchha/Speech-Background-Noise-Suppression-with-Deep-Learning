@@ -1,0 +1,460 @@
+
+.                           DATASET.md                  REVIEWERGUIDE.md            ci.yml                      evaluate_models.m           results                     train_model.m               
+..                          FINAL_SUBMISSION_REPORT.md  RUN_FULL_EVAL.m             data                        main.m                      run_all_tests.m             train_model_trainnet.m      
+.gitignore                  LICENSE                     RUN_REVIEW_FIXES.m          demo_denoise.m              merge_evaluation.m          setup.m                     train_model_v3.m            
+CHANGELOG.md                README.md                   SUBMISSION_CHECKLIST.md     demo_realtime.m             models                      src                         verify_submission.m         
+CITATION.cff                RELEASENOTES.md             audit3_diary.txt            docs                        prepare_training_data.m     tests                       writeBySnrTable.m           
+CONTRIBUTING.md             REPRODUCIBILITY.md          buildfile.m                 download_data.m             reports                     tools                       
+
+unzip('audit_repo3.zip'); dir
+
+.                ..               audit_repo3.zip  repo             
+
+cd('/MATLAB Drive/p193final3/repo'); diary('audit3_diary.txt'); diary on; version; pwd; dir
+
+.                           DATASET.md                  REVIEWERGUIDE.md            ci.yml                      evaluate_models.m           results                     train_model.m               
+..                          FINAL_SUBMISSION_REPORT.md  RUN_FULL_EVAL.m             data                        main.m                      run_all_tests.m             train_model_trainnet.m      
+.gitignore                  LICENSE                     RUN_REVIEW_FIXES.m          demo_denoise.m              merge_evaluation.m          setup.m                     train_model_v3.m            
+CHANGELOG.md                README.md                   SUBMISSION_CHECKLIST.md     demo_realtime.m             models                      src                         verify_submission.m         
+CITATION.cff                RELEASENOTES.md             audit3_diary.txt            docs                        prepare_training_data.m     tests                       writeBySnrTable.m           
+CONTRIBUTING.md             REPRODUCIBILITY.md          buildfile.m                 download_data.m             reports                     tools                       
+
+ .                ..               audit_repo3.zip  repo             
+ ↑
+{Invalid use of operator.
+} 
+disp('STEP1')
+STEP1
+fid3=fopen('models/denoiseNet.mat','r')
+
+fid3 =
+
+     3
+
+b3=fread(fid3,'*uint8'); fclose(fid3); numel(b3)
+
+ans =
+
+      297335
+
+md3=java.security.MessageDigest.getInstance('SHA-256')
+
+md3 =
+
+SHA-256 Message Digest from SUN, <initialized>
+
+
+md3.update(b3)
+dg3=md3.digest;
+u3=typecast(dg3,'uint8');
+h3=sprintf('%02x',u3);
+disp('STEP1 HASH RESULT')
+STEP1 HASH RESULT
+disp(h3)
+7ae5037afa4ad2282786d19d7a277b14153816e00ee4728b4ececa8b839546e4
+disp('STEP2A IDENTITY')
+STEP2A IDENTITY
+A=readlines('tools/analyze_listening_test.m');
+idx=find(contains(A,'string(joined.Method)'));
+disp(A(idx))
+        r = joined.Rating_1_to_5(string(joined.Method) == string(methods(m)));
+disp('STEP2B CSV')
+STEP2B CSV
+C=readlines('reports/listening_test_results.csv');
+disp(C(1:3))
+    "Method,NumRatings,MeanRating,CI95_Low,CI95_High"
+    "Noisy,50,3.8000,3.4984,4.1016"
+    "SpectralSubtraction,50,3.7600,3.5061,4.0139"
+
+disp(C)
+    "Method,NumRatings,MeanRating,CI95_Low,CI95_High"
+    "Noisy,50,3.8000,3.4984,4.1016"
+    "SpectralSubtraction,50,3.7600,3.5061,4.0139"
+    "Wiener,50,3.5000,3.1920,3.8080"
+    "LogMMSE,50,3.8800,3.6448,4.1152"
+    "CNN,50,3.5600,3.3149,3.8051"
+    ""
+
+disp('STEP3 LISTENING')
+STEP3 LISTENING
+mkdir audit_tmp_listening
+copyfile('reports/listening_test/rating_sheet_filled.csv','audit_tmp_listening/rating_sheet.csv')
+copyfile('reports/listening_test/answer_key.csv','audit_tmp_listening/answer_key.csv')
+dir audit_tmp_listening
+
+.                 ..                answer_key.csv    rating_sheet.csv  
+
+which analyze_listening_test
+/MATLAB Drive/p193audit2/repo/tools/analyze_listening_test.m
+addpath('tools')
+which analyze_listening_test
+/MATLAB Drive/p193final3/repo/tools/analyze_listening_test.m
+results=analyze_listening_test('TestDir','audit_tmp_listening')
+            <strong>Method</strong>             <strong>NumRatings</strong>    <strong>MeanRating</strong>    <strong>CI95_Low</strong>    <strong>CI95_High</strong>
+    <strong>_______________________</strong>    <strong>__________</strong>    <strong>__________</strong>    <strong>________</strong>    <strong>_________</strong>
+
+    {'Wiener'             }        50            3.5         3.192       3.808  
+    {'LogMMSE'            }        50           3.88        3.6448      4.1152  
+    {'SpectralSubtraction'}        50           3.76        3.5061      4.0139  
+    {'CNN'                }        50           3.56        3.3149      3.8051  
+    {'Noisy'              }        50            3.8        3.4984      4.1016  
+
+Wrote /MATLAB Drive/p193final3/repo/reports/listening_test_results.csv
+
+results =
+
+  5×5 <a href="matlab:helpPopup('table')" style="font-weight:bold">table</a>
+
+            <strong>Method</strong>             <strong>NumRatings</strong>    <strong>MeanRating</strong>    <strong>CI95_Low</strong>    <strong>CI95_High</strong>
+    <strong>_______________________</strong>    <strong>__________</strong>    <strong>__________</strong>    <strong>________</strong>    <strong>_________</strong>
+
+    {'Wiener'             }        50            3.5         3.192       3.808  
+    {'LogMMSE'            }        50           3.88        3.6448      4.1152  
+    {'SpectralSubtraction'}        50           3.76        3.5061      4.0139  
+    {'CNN'                }        50           3.56        3.3149      3.8051  
+    {'Noisy'              }        50            3.8        3.4984      4.1016  
+
+	<a href="matlab:matlab.internal.math.edMsgPublish('results')">Get insights using Copilot</a>
+
+disp('STEP4 TESTS')
+STEP4 TESTS
+which run_all_tests
+/MATLAB Drive/p193final3/repo/run_all_tests.m
+ok=run_all_tests()
+Running testToolboxEquivalence
+....
+resample comparison (report only): legacy length 10000, resample length 10000, max abs diff over 10000 samples = 0.0638776
+.
+Done testToolboxEquivalence
+__________
+
+Running test_Baselines
+....
+Done test_Baselines
+__________
+
+Running test_DataSample
+..
+Done test_DataSample
+__________
+
+Running test_EndToEnd
+.
+Done test_EndToEnd
+__________
+
+Running test_ListPairsDatastore
+..
+Done test_ListPairsDatastore
+__________
+
+Running test_ListeningAnalysis
+      <strong>Method</strong>      <strong>NumRatings</strong>    <strong>MeanRating</strong>    <strong>CI95_Low</strong>    <strong>CI95_High</strong>
+    <strong>__________</strong>    <strong>__________</strong>    <strong>__________</strong>    <strong>________</strong>    <strong>_________</strong>
+
+    {'CNN'   }        2             3           1.04        4.96   
+    {'Wiener'}        2             4           2.04        5.96   
+
+Wrote /MATLAB Drive/p193final3/repo/reports/listening_test_results.csv
+.No ratings collected yet — the results table is empty by design.
+.
+Done test_ListeningAnalysis
+__________
+
+Running test_Merge
+Merged 2 chunk files into final reports (3 files total).
+    <strong>Method</strong>     <strong>SegSNR_dB</strong>    <strong>SegSNR_Std</strong>    <strong>LSD_dB</strong>    <strong>STOI</strong>    <strong>STOI_Std</strong>
+    <strong>_______</strong>    <strong>_________</strong>    <strong>__________</strong>    <strong>______</strong>    <strong>____</strong>    <strong>________</strong>
+
+    "Noisy"        3            2           12      0.7       0.2   
+    "CNN"          4            2           11      0.8       0.2   
+
+..
+Done test_Merge
+__________
+
+Running test_MetricToolboxAgreement
+..
+Done test_MetricToolboxAgreement
+__________
+
+Running test_Metrics
+......
+Done test_Metrics
+__________
+
+Running test_ModelTypeBranch
+.
+Done test_ModelTypeBranch
+__________
+
+Running test_Network
+.........
+Done test_Network
+__________
+
+Running test_STFT
+.....
+Done test_STFT
+__________
+
+Running test_ToolboxCrossCheck
+.
+Done test_ToolboxCrossCheck
+__________
+
+
+--- TEST SUITE SUMMARY ---
+Passed : 42
+Failed : 0
+Incomplete : 0
+
+ok =
+
+  <a href="matlab:helpPopup('logical')" style="font-weight:bold">logical</a>
+
+   1
+
+disp('STEP5 VERIFY')
+STEP5 VERIFY
+which verify_submission
+/MATLAB Drive/p193final3/repo/verify_submission.m
+verify_submission()
+=== verify_submission: /MATLAB Drive/p193final3/repo ===
+MATLAB 26.2.0.3468271 (R2026b) Update 2 (2026b)
+PASS  product present: MATLAB
+PASS  product present: Deep Learning Toolbox
+PASS  product present: Audio Toolbox
+Running testToolboxEquivalence
+....
+resample comparison (report only): legacy length 10000, resample length 10000, max abs diff over 10000 samples = 0.0638776
+.
+Done testToolboxEquivalence
+__________
+
+Running test_Baselines
+....
+Done test_Baselines
+__________
+
+Running test_DataSample
+..
+Done test_DataSample
+__________
+
+Running test_EndToEnd
+.
+Done test_EndToEnd
+__________
+
+Running test_ListPairsDatastore
+..
+Done test_ListPairsDatastore
+__________
+
+Running test_ListeningAnalysis
+      <strong>Method</strong>      <strong>NumRatings</strong>    <strong>MeanRating</strong>    <strong>CI95_Low</strong>    <strong>CI95_High</strong>
+    <strong>__________</strong>    <strong>__________</strong>    <strong>__________</strong>    <strong>________</strong>    <strong>_________</strong>
+
+    {'CNN'   }        2             3           1.04        4.96   
+    {'Wiener'}        2             4           2.04        5.96   
+
+Wrote /MATLAB Drive/p193final3/repo/reports/listening_test_results.csv
+.No ratings collected yet — the results table is empty by design.
+.
+Done test_ListeningAnalysis
+__________
+
+Running test_Merge
+Merged 2 chunk files into final reports (3 files total).
+    <strong>Method</strong>     <strong>SegSNR_dB</strong>    <strong>SegSNR_Std</strong>    <strong>LSD_dB</strong>    <strong>STOI</strong>    <strong>STOI_Std</strong>
+    <strong>_______</strong>    <strong>_________</strong>    <strong>__________</strong>    <strong>______</strong>    <strong>____</strong>    <strong>________</strong>
+
+    "Noisy"        3            2           12      0.7       0.2   
+    "CNN"          4            2           11      0.8       0.2   
+
+..
+Done test_Merge
+__________
+
+Running test_MetricToolboxAgreement
+..
+Done test_MetricToolboxAgreement
+__________
+
+Running test_Metrics
+......
+Done test_Metrics
+__________
+
+Running test_ModelTypeBranch
+.
+Done test_ModelTypeBranch
+__________
+
+Running test_Network
+.........
+Done test_Network
+__________
+
+Running test_STFT
+.....
+Done test_STFT
+__________
+
+Running test_ToolboxCrossCheck
+.
+Done test_ToolboxCrossCheck
+__________
+
+
+--- TEST SUITE SUMMARY ---
+Passed : 42
+Failed : 0
+Incomplete : 0
+PASS  test suite
+SKIP  metric reproduction (needs the dataset + committed reports).
+PASS  README results table matches metrics_summary.csv
+PASS  no absolute paths in .m/.md files
+PASS  shipped model loads (denoiseNet.mat)
+=== verify_submission: ALL CHECKS PASSED ===
+
+ans =
+
+  <a href="matlab:helpPopup('logical')" style="font-weight:bold">logical</a>
+
+   1
+
+disp('STEP6 EVIDENCE')
+STEP6 EVIDENCE
+dir reports/resubmission
+
+.                                    LISTENING_INSTRUCTIONS_FOR_KARAN.md  baseline_model_sha256.txt            test_summary.json                    
+..                                   RELEASE_PLAN.md                      changes.md                           trainnet_equivalence.md              
+BLOCKERS.md                          TOOLBOX_USAGE.md                     gate_report.json                     verify_log.txt                       
+
+j='{"commit":"495f4e57984870ab4ca43a38f19959a5c228c72e","passed":42,"failed":0,"incomplete":0,"runner":"run_all_tests()"}';
+f=fopen('reports/resubmission/test_summary.json','w');
+fprintf(f,'%s',j);
+fclose(f);
+type('reports/resubmission/test_summary.json')
+
+{"commit":"fb368f5a8e1e51a973995ff6e0ab9032ce6f594e","passed":40,"failed":0,"incomplete":0,"runner":"run_all_tests()"}
+pwd
+
+ans =
+
+    '/MATLAB Drive/p193final3/repo'
+
+f2=fopen('reports/resubmission/check3.txt','w');
+fprintf(f2,'%s','HELLO3');
+fclose(f2);
+type('reports/resubmission/check3.txt')
+
+HELLO3
+delete('reports/resubmission/test_summary.json')
+f=fopen('reports/resubmission/test_summary.json','w');
+fprintf(f,'%s',j);
+fclose(f);
+type('reports/resubmission/test_summary.json')
+
+{"commit":"fb368f5a8e1e51a973995ff6e0ab9032ce6f594e","passed":40,"failed":0,"incomplete":0,"runner":"run_all_tests()"}
+delete('reports/resubmission/test_summary.json')
+exist('reports/resubmission/test_summary.json','file')
+
+ans =
+
+     2
+
+d=dir('reports/resubmission/test_summary.json');
+exist('reports/resubmission/test_summary.json','file')
+
+ans =
+
+     2
+
+dir reports/resubmission
+
+.                                    LISTENING_INSTRUCTIONS_FOR_KARAN.md  baseline_model_sha256.txt            gate_report.json                     
+..                                   RELEASE_PLAN.md                      changes.md                           trainnet_equivalence.md              
+BLOCKERS.md                          TOOLBOX_USAGE.md                     check3.txt                           verify_log.txt                       
+
+f=fopen('reports/resubmission/test_summary.json','w');
+fprintf(f,'%s',j);
+fclose(f);
+type('reports/resubmission/test_summary.json')
+
+{"commit":"fb368f5a8e1e51a973995ff6e0ab9032ce6f594e","passed":40,"failed":0,"incomplete":0,"runner":"run_all_tests()"}
+delete('reports/resubmission/verify_log.txt')
+fv=fopen('reports/resubmission/verify_log.txt','w');
+fprintf(fv,'%s
+','FINAL AUDIT SESSION — MATLAB Online R2026b — commit 495f4e57984870ab4ca43a38f19959a5c228c72e');
+ fprintf(fv,'%s
+            ↑
+{Error: Character vector is not terminated properly.
+} 
+fprintf(fv,'%s%c','FINAL AUDIT SESSION — MATLAB Online R2026b — commit 495f4e57984870ab4ca43a38f19959a5c228c72e',10);
+fprintf(fv,'%s%c','=== verify_submission: ALL CHECKS PASSED ===',10);
+fprintf(fv,'%s%c','PASS  test suite',10);
+fprintf(fv,'%s%c','SKIP  metric reproduction (needs the dataset + committed reports).',10);
+fprintf(fv,'%s%c','PASS  README results table matches metrics_summary.csv',10);
+fprintf(fv,'%s%c','PASS  no absolute paths in .m/.md files',10);
+fprintf(fv,'%s%c','PASS  shipped model loads (denoiseNet.mat)',10);
+fprintf(fv,'%s%c','Listening MOS table (analyze_listening_test, n=50 each):',10);
+fprintf(fv,'%s%c','Method NumRatings MeanRating CI95_Low CI95_High',10);
+fprintf(fv,'%s%c','Wiener 50 3.5 3.192 3.808',10);
+fprintf(fv,'%s%c','LogMMSE 50 3.88 3.6448 4.1152',10);
+fprintf(fv,'%s%c','SpectralSubtraction 50 3.76 3.5061 4.0139',10);
+fprintf(fv,'%s%c','CNN 50 3.56 3.3149 3.8051',10);
+fprintf(fv,'%s%c','Noisy 50 3.8 3.4984 4.1016',10);
+fprintf(fv,'%s%c',['SHA-256 models/denoiseNet.mat = ' h3],10);
+fclose(fv);
+type('reports/resubmission/verify_log.txt')
+
+FINAL AUDIT SESSION — MATLAB Online R2026b — commit 495f4e57984870ab4ca43a38f19959a5c228c72e
+=== verify_submission: ALL CHECKS PASSED ===
+PASS  test suite
+SKIP  metric reproduction (needs the dataset + committed reports).
+PASS  README results table matches metrics_summary.csv
+PASS  no absolute paths in .m/.md files
+PASS  shipped model loads (denoiseNet.mat)
+Listening MOS table (analyze_listening_test, n=50 each):
+Method NumRatings MeanRating CI95_Low CI95_High
+Wiener 50 3.5 3.192 3.808
+LogMMSE 50 3.88 3.6448 4.1152
+SpectralSubtraction 50 3.76 3.5061 4.0139
+CNN 50 3.56 3.3149 3.8051
+Noisy 50 3.8 3.4984 4.1016
+SHA-256 models/denoiseNet.mat = 7ae5037afa4ad2282786d19d7a277b14153816e00ee4728b4ececa8b839546e4
+delete('reports/resubmission/check3.txt')
+type('reports/resubmission/test_summary.json')
+
+{"commit":"fb368f5a8e1e51a973995ff6e0ab9032ce6f594e","passed":40,"failed":0,"incomplete":0,"runner":"run_all_tests()"}
+s=fileread('reports/resubmission/test_summary.json');
+disp(isequal(s,j))
+   1
+
+disp('STEP7 REHASH')
+STEP7 REHASH
+fid7=fopen('models/denoiseNet.mat','r')
+
+fid7 =
+
+     3
+
+b7=fread(fid7,'*uint8'); fclose(fid7);
+md7=java.security.MessageDigest.getInstance('SHA-256')
+
+md7 =
+
+SHA-256 Message Digest from SUN, <initialized>
+
+
+md7.update(b7); dg7=md7.digest;
+h7=sprintf('%02x',typecast(dg7,'uint8')); 
+disp(h7)
+7ae5037afa4ad2282786d19d7a277b14153816e00ee4728b4ececa8b839546e4
+disp(isequal(h7,h3))
+   1
+
+diary off
