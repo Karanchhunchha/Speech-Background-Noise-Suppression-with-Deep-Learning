@@ -9,6 +9,11 @@
 # content) and Actions will run the test suite on every push and pull
 # request. Until then the README keeps its static test badge — it does
 # not claim a live CI status that does not exist.
+#
+# Updated 2 Dec 2026: matlab-actions v2 -> v3, products now include
+# Audio Toolbox + Signal Processing Toolbox (reviewer-required
+# stoi/sisnr metrics), and a buildtool verify step (buildfile.m:
+# check + test + verify_submission) runs alongside run-tests.
 name: CI
 on:
   push:
@@ -18,10 +23,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: matlab-actions/setup-matlab@v2
+      - uses: matlab-actions/setup-matlab@v3
         with:
-          products: Deep Learning Toolbox
-      - uses: matlab-actions/run-tests@v2
+          products: Deep Learning Toolbox Audio Toolbox Signal Processing Toolbox
+      - uses: matlab-actions/run-build@v3
+        with:
+          tasks: verify
+      - uses: matlab-actions/run-tests@v3
         with:
           test-results-junit: test-results/results.xml
           source-folder: .

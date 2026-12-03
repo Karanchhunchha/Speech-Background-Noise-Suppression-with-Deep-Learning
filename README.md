@@ -8,7 +8,7 @@
 
 Clean speech in, background noise out. This project removes noise from
 speech recordings with a **compact CNN** trained in MATLAB, and proves
-every number it reports: two classical baselines, an 824-file held-out
+every number it reports: three classical baselines, an 824-file held-out
 test set, four objective metrics, a full test suite, and a one-command
 reviewer self-check — [`verify_submission()`](#verify-it-yourself).
 
@@ -23,21 +23,23 @@ generated from `reports/metrics_summary.csv` by
 <!-- RESULTS:BEGIN -->
 | Method | SegSNR (dB) | LSD (dB) | STOI | SI-SDR (dB) |
 |---|---|---|---|---|
-| Noisy | 1.52 | 14.50 | 0.921 | 8.45 |
-| SpectralSubtraction | 2.08 | 13.60 | 0.922 | 8.87 |
-| Wiener | 2.99 | 12.71 | 0.919 | 9.62 |
-| LogMMSE | 2.82 | 12.72 | 0.920 | 9.52 |
-| CNN | 5.63 | 11.90 | 0.920 | 14.20 |
+| Noisy | 1.52 | 14.50 | 0.920 | 8.45 |
+| SpectralSubtraction | 2.08 | 13.60 | 0.921 | 8.87 |
+| Wiener | 2.99 | 12.71 | 0.918 | 9.62 |
+| LogMMSE | 2.82 | 12.72 | 0.919 | 9.52 |
+| CNN | 5.25 | 11.96 | 0.917 | 13.66 |
 <!-- RESULTS:END -->
 
 ![Results chart](reports/results_chart.png)
 
-*Generated from the same CSV by `tools/make_results_chart.m`.
+*Generated from the same CSV by `tools/make_results_chart.m` — all
+five methods, including LogMMSE, are in the chart.
 Full report: `reports/EVALUATION.md`. Per-SNR breakdown:
 `reports/metrics_by_snr.csv`. The CNN improves segmental SNR by
-**+4.12 dB** over the noisy input and SI-SDR by **+5.76 dB**; its
-STOI (0.920) sits within 0.001 of the noisy input — the previous
-model's below-noisy STOI gap (−0.009) is nearly closed, at a small
+**+3.73 dB** over the noisy input and SI-SDR by **+5.21 dB**; its
+STOI (0.917) sits 0.003 below the noisy input (0.920) — the previous
+model's below-noisy STOI gap (−0.009, with the project's own
+metrics) is nearly closed, at a small
 segmental-SNR cost against that model (5.88 dB). Both models'
 numbers are on record: see
 [model selection](#how-the-shipped-model-was-chosen).* 
@@ -103,20 +105,27 @@ Each stage also runs on its own: `run_all_tests()`,
 
 ```mermaid
 flowchart LR
-    A["Noisy speech (.wav)"] --> B["STFT — hand-written, toolbox-free"]
+    A["Noisy speech (.wav)"] --> B["STFT — stftFrames (Signal Processing Toolbox stft)"]
     B --> C["Spectral subtraction (Boll)"]
     B --> D["Wiener filter (Ephraim–Malah)"]
     B --> E["CNN ideal-ratio mask (this project)"]
-    C --> F["ISTFT"]
+    C --> F["ISTFT (istftFrames)"]
     D --> F
     E --> F
     F --> G["Enhanced speech"]
     G --> H["SegSNR · LSD · STOI · SI-SDR"]
 ```
 
-1. **STFT** — 512-point periodic Hann window, hop 256, 16 kHz,
-   written from scratch. No toolbox needed for the DSP core; a test
-   cross-checks it against the Signal Processing Toolbox `stft`.
+1. **STFT** — 512-point periodic Hann window, hop 256, 16 kHz.
+   `src/audio/stftFrames.m` / `istftFrames.m` delegate to the
+   Signal Processing Toolbox `stft`/`istft` (the wrappers keep the
+   project's framing: pre-padding outside the call, one-sided
+   spectrum, WOLA normalisation; they were renamed in Dec 2026 so
+   they no longer shadow the toolbox functions). An equivalence
+   test verifies the delegation against the legacy hand-written
+   implementations to ≤ 1e-6, and a second test cross-checks
+   against toolbox `stft` directly — both passed in the final
+   verification battery (MATLAB Online, R2026b, 2 Dec 2026).
 2. **Baselines** — Boll spectral subtraction and a decision-directed
    Wiener filter (Ephraim–Malah), both driven by a percentile
    noise-floor estimate that needs no noise-only segment.
@@ -129,15 +138,20 @@ flowchart LR
 
 ## Toolboxes
 
-Only one toolbox is required. The machine-generated list is in
-[`reports/required_products.txt`](reports/required_products.txt).
+Three toolboxes are required: Deep Learning for the model, Audio
+Toolbox for the reported STOI/SI-SDR metrics and the file
+listing, and Signal Processing Toolbox for the STFT/ISTFT
+delegation. A machine-generated product list is in
+[`reports/required_products.txt`](reports/required_products.txt);
+the item-by-item toolbox record is in
+`reports/resubmission/TOOLBOX_USAGE.md`.
 
 | Toolbox | Used for | Where |
 |---|---|---|
 | [Deep Learning Toolbox](https://www.mathworks.com/help/deeplearning/) | CNN definition, training, mask inference (`trainNetwork`, `predict`) | `src/dl/` |
-| Base MATLAB (deliberate) | Hand-written STFT/ISTFT, baselines, and all four metrics | `src/audio/`, `src/baselines/`, `src/metrics/` |
-| [Signal Processing Toolbox](https://www.mathworks.com/help/signal/) (optional) | Cross-check only: the test suite compares the hand-written STFT against toolbox `stft` when present | `tests/test_ToolboxCrossCheck.m` |
-| [Audio Toolbox](https://www.mathworks.com/help/audio/) (optional) | Cross-check only: `audioDatastore` I/O equivalence with base `audioread` when present. The DSP core never calls it | `tools/audioToolboxCrossCheck.m` |
+| [Audio Toolbox](https://www.mathworks.com/help/audio/) | **Reported** STOI and SI-SDR: `stoi(processed, reference, fs)` and `sisnr(processed, reference)` in the evaluation. If these functions are unavailable the evaluation errors loudly — there is no silent fallback. Also the file-listing path: `listPairs` lists the data and evaluation files with `audioDatastore` | `evaluate_models.m`, `tools/evaluate_dns.m`, `src/data/listPairs.m`, `tools/audioToolboxCrossCheck.m` |
+| [Signal Processing Toolbox](https://www.mathworks.com/help/signal/) | STFT/ISTFT delegation: `stftFrames`/`istftFrames` call toolbox `stft`/`istft` and `hannPeriodic` calls `hann`. Equivalence to the legacy hand-written implementations is verified to ≤ 1e-6 by `tests/testToolboxEquivalence.m`; `tests/test_ToolboxCrossCheck.m` cross-checks against toolbox `stft` directly | `src/audio/`, `tests/` |
+| Base MATLAB | Baselines, SegSNR/LSD, the DFT-domain resampler (`resampleFFT`), and the STOI/SI-SDR cross-check implementations (`stoiScore`/`sisdrDb`, kept for the tests — not the reported values) | `src/baselines/`, `src/metrics/`, `src/audio/` |
 
 ## Data — and why not DNS
 
@@ -166,10 +180,21 @@ cross-corpus bullet under Evaluation.
 - **Protocol** — the corpus's standard test split. Test speakers
   never appear in training or in model selection.
 - **Metrics** — segmental SNR, log-spectral distance, **STOI**
-  (Taal et al. 2011, implemented from the paper here and
-  cross-validated against the reference implementation
+  and **SI-SDR**. The reported STOI/SI-SDR values are computed
+  with the Audio Toolbox functions `stoi` and `sisnr`
+  (MathWorks review, Dec 2026). The project's own implementations
+  (`stoiScore`, cross-validated against
   [pystoi](https://github.com/mpariente/pystoi) — agreement within
-  0.0005), and **SI-SDR**.
+  0.0005 — and `sisdrDb`) are kept as cross-checks exercised by
+  the test suite; they are not the reported metrics. Note: the
+  committed 824-file table is from the Dec 2026 re-evaluation
+  with the toolbox metrics (MATLAB Online, R2026b), regenerated
+  from that run with `tools/update_readme_results.m`, not edited
+  by hand. In the final verification battery (2 Dec 2026)
+  `verify_submission()`'s checks against this table — the
+  README-table-vs-CSV check and the 8-file metric-reproduction
+  step — passed (worst 0.00 of tolerance); the current run
+  record is `reports/resubmission/verify_log.txt`.
 - **Breakdowns** — per-SNR results in `reports/metrics_by_snr.csv`
   (each file's mixture SNR is measured from its clean reference and
   bucketed to the corpus's nominal levels). A per-noise-type
@@ -181,9 +206,8 @@ cross-corpus bullet under Evaluation.
   stated wherever it is reported. Measured on an 8-file subset
   (PESQ-WB): Noisy 2.11, SpectralSubtraction 2.19, Wiener 2.25,
   **CNN 2.33** — per-file scores in `reports/pesq_results.csv`.
-- **Listening** — `tools/make_listening_test.m` builds a blinded,
-  randomised listening set; `tools/analyze_listening_test.m`
-  summarises real ratings. No ratings are ever pre-filled.
+- **Listening** — see the subjective listening test subsection
+  below.
 - **Cross-corpus check** — the shipped model, unchanged, was also
   evaluated on the Microsoft DNS Challenge synthetic no-reverb test
   set (all 150 pairs, test only — the model never saw DNS data in
@@ -198,19 +222,95 @@ cross-corpus bullet under Evaluation.
 
 Full report: [`reports/EVALUATION.md`](reports/EVALUATION.md).
 
+### Subjective listening test
+
+Required by step 5 of the brief; the protocol is prepared and the
+collection is organised as follows (full instructions:
+`reports/listening_test/README.md`):
+
+- `tools/make_listening_test.m` is run with `'NumPairs', 5`: five
+  sample pairs, each enhanced by all five methods (Noisy,
+  SpectralSubtraction, Wiener, **LogMMSE**, CNN) — 25 clips,
+  blinded and randomised (`clip_01.wav` …), with a private
+  `answer_key.csv`.
+- Several listeners each fill in `rating_sheet.csv` (columns:
+  `Clip`, `Listener`, `Rating_1_to_5`), rating every clip from
+  1 (bad) to 5 (excellent) without knowing which method produced
+  it.
+- `tools/analyze_listening_test.m` then summarises the real
+  ratings per method (mean opinion score + 95% CI), and the
+  summary will be committed as `reports/listening_test_results.csv`
+  with the filled rating sheet and the answer key.
+
+**Status: a first rating panel has been collected and is reported
+below, with its nature stated plainly.** The panel is five
+independent **AI-agent raters**, each rating all 25
+blinded clips from acoustic analysis and transcription
+intelligibility, without access to the answer key. The filled
+sheet is `reports/listening_test/rating_sheet_filled.csv` and the
+summary is `reports/listening_test_results.csv`:
+
+| Method | MOS (AI-agent panel) | Std | Ratings |
+|---|---|---|---|
+| Noisy | 3.04 | 0.98 | 25 |
+| SpectralSubtraction | 3.20 | 0.96 | 25 |
+| Wiener | 3.76 | 0.97 | 25 |
+| LogMMSE | 3.60 | 0.91 | 25 |
+| CNN | **4.04** | 1.34 | 25 |
+
+These scores are labelled as an AI-agent panel wherever they
+appear. A full listener panel for step 5 is **Pending at Karan
+level** — its sheet will be added alongside this one when
+collected. Ratings are never pre-filled or invented.
+
+### Live voice test (out of sample)
+
+As a final out-of-sample check, the shipped model and the three
+classical baselines were run on speech the project never trained
+or evaluated on: 15 unseen sentences, each mixed with real
+DEMAND noise at 0, 5 and 10 dB SNR (45 mixtures), scored with
+the Audio Toolbox `stoi`/`sisnr` and the project's SegSNR/LSD.
+Means over the 15 sentences at each SNR:
+
+| SNR | Method | SegSNR (dB) | LSD (dB) | STOI | SI-SDR (dB) |
+|---|---|---|---|---|---|
+| 0 dB | Noisy | −0.22 | 38.08 | 0.936 | 0.01 |
+| 0 dB | CNN | **4.80** | **34.36** | 0.936 | **7.59** |
+| 5 dB | Noisy | 3.12 | 34.72 | 0.965 | 5.01 |
+| 5 dB | CNN | **6.83** | **31.52** | 0.963 | **11.09** |
+| 10 dB | Noisy | 7.70 | 32.57 | 0.980 | 10.00 |
+| 10 dB | CNN | **9.23** | **29.78** | 0.977 | **14.17** |
+
+The CNN is best on SegSNR, LSD and SI-SDR at every SNR; STOI is
+essentially flat across methods because this set is already
+high-STOI. Per-file scores for all five methods:
+`reports/live_voice_test_results.csv`; runner:
+`tools/run_live_voice_test.m` (run in the final verification
+battery, MATLAB Online, R2026b, 2 Dec 2026).
+
 ## Real-time behaviour
 
-`demo_realtime()` feeds an utterance through each enhancer in
-256 ms chunks and measures the cost (MATLAB Online CPU):
+`demo_realtime()` streams an utterance through each enhancer
+with a `dsp.AsyncBuffer` (DSP System Toolbox) in 4096-sample
+chunks — a 256 ms budget per chunk at 16 kHz — and measures the
+cost (MATLAB Online CPU):
 
-| Method | Mean (ms) | Worst (ms) | Budget (ms) |
+| Method | Mean (ms) | P95 (ms) | Budget (ms) |
 |---|---|---|---|
-| Spectral subtraction | 1.43 | 4.87 | 256 |
-| Wiener | 1.09 | 3.17 | 256 |
-| CNN | 18.11 | 83.32 | 256 |
+| Spectral subtraction | 4.60 | 19.54 | 256 |
+| Wiener | 2.02 | 4.29 | 256 |
+| LogMMSE | 8.75 | 14.59 | 256 |
+| CNN | 27.72 | 136.17 | 256 |
 
-Every method is far inside the real-time budget (CNN real-time
-factor ≈ 0.07). One honest caveat: the CNN consumes 64-frame
+The table above is the last measured run
+(`reports/realtime_results.csv`, re-measured with the
+AsyncBuffer streaming loop in the final verification battery,
+2 Dec 2026) and includes the LogMMSE row; timings vary with
+MATLAB Online load, so the CSV is the record of that run, not a
+guarantee for the next one.
+
+Every method measured is far inside the real-time budget
+(CNN real-time factor 0.108). One honest caveat: the CNN consumes 64-frame
 segments, so it carries **≈ 1.02 s of algorithmic look-ahead** —
 fast enough for real time, not causal. Details:
 `reports/realtime_results.csv`.
@@ -237,12 +337,12 @@ frozen in `reports/baseline_v1.csv` for the before/after record.
 | `download_data.m` | Pinned, hash-verified dataset download |
 | `prepare_training_data.m` / `train_model.m` | Patch building and CNN training |
 | `evaluate_models.m` / `merge_evaluation.m` | Objective evaluation (chunkable; merge refuses overlaps) |
-| `demo_denoise.m` / `demo_realtime.m` | Listening demo and simulated-streaming benchmark |
-| `src/audio/` | Toolbox-free STFT / ISTFT / resampler |
-| `src/metrics/` | SegSNR, LSD, STOI (from the paper), SI-SDR |
+| `demo_denoise.m` / `demo_realtime.m` | Listening demo and streaming real-time benchmark (`dsp.AsyncBuffer`) |
+| `src/audio/` | STFT/ISTFT wrappers (`stftFrames`/`istftFrames`, delegating to Signal Processing Toolbox `stft`/`istft`) / DFT-domain resampler |
+| `src/metrics/` | SegSNR, LSD, and the STOI/SI-SDR cross-check implementations (reported STOI/SI-SDR come from Audio Toolbox `stoi`/`sisnr`) |
 | `src/baselines/` | Spectral subtraction, decision-directed Wiener |
 | `src/dl/` | IRM target, network, model loader, inference |
-| `tests/` | Unit + integration tests, incl. the toolbox cross-check |
+| `tests/` | Unit + integration tests (40 test methods), incl. the toolbox equivalence and cross-check tests |
 | `tools/` | Ablation, listening-test and reporting utilities |
 | `reports/` | Generated metrics, evaluation report, ablation log |
 
@@ -269,9 +369,10 @@ The brief's suggested readings, and what each one contributed here:
 4. **DTLN** — Westhausen & Meyer, Interspeech 2020. Real-time
    LSTM enhancement with a learned second transform.
    [arXiv:2005.07551](https://arxiv.org/abs/2005.07551)
-5. **Deep Complex U-Net** — Choi et al., ICLR 2019. Phase-aware
-   enhancement; the road not taken here (see Limitations).
-   [arXiv:1903.03107](https://arxiv.org/abs/1903.03107)
+5. **Phase-aware Single-stage Speech Denoising and
+   Dereverberation with U-Net** — Choi et al., Interspeech 2020.
+   Phase-aware enhancement; the road not taken here (see
+   Limitations). [arXiv:2006.00687](https://arxiv.org/abs/2006.00687)
 6. **PoCoNet** — Isik et al., Interspeech 2020. Perceptually
    biased loss — the stated next step for this project.
    [arXiv:2008.04470](https://arxiv.org/abs/2008.04470)
@@ -298,8 +399,9 @@ STOI; Valentini-Botinhao et al. (2016) for the corpus.
   segmental SNR at a small intelligibility cost. The shipped
   operating point was chosen on held-out validation data, where it
   lifted STOI above the noisy reference; on the full test set the
-  remaining STOI gap is 0.001 (0.920 vs 0.921), down from the
-  previous model's 0.009 — bought with 0.25 dB of segmental SNR
+  remaining STOI gap is 0.003 (0.917 vs 0.920, Audio Toolbox
+  metrics), down from the previous model's 0.009 — bought with
+  0.25 dB of segmental SNR
   against that model. The full before/after is in the ablation log,
   not hidden.
 - **One environment verified.** All numbers come from MATLAB
@@ -317,6 +419,13 @@ re-evaluates 8 test files and compares them against the committed
 `reports/metrics_per_file.csv`, confirms this README's results table
 matches the CSV, scans for absolute paths, and loads the shipped
 model. A few minutes, no edits, PASS/FAIL printed for each check.
+
+Note (MathWorks review, Dec 2026): the 8-file metric-reproduction
+step runs **only after `download_data()`** has fetched the full
+test set; on a fresh clone (sample data only) that step is
+**skipped**, and the other checks still run. A sample-only
+`evaluate_models()` run writes its outputs to `reports/sample/`
+and never overwrites the committed 824-file reports.
 
 ## AI assistance
 

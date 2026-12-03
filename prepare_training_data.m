@@ -11,13 +11,16 @@ function stats = prepare_training_data(varargin)
 %   data/training_patches.mat.
 %
 %   Name-value options:
-%     'NumUtterances'  pairs to use (default 800, matching TRAIN_MODEL)
+%     'NumUtterances'  pairs to use (default 800 when called
+%                      standalone; TRAIN_MODEL passes its own value
+%                      explicitly — 1600 in the R1 configuration)
 %     'CropsPerUtterance' random 64-frame crops per pair (default 6)
 %     'Seed'           RNG seed for reproducibility (default 42)
 %     'ExcludeSpeakers' speaker ids (e.g. {'p236','p254'}) whose pairs
 %                      are left out entirely — used to keep validation
 %                      speakers genuinely unseen in Phase-1 experiments
-%                      (default {} — the shipped configuration)
+%                      (default {} standalone; TRAIN_MODEL passes
+%                      {'p236','p254'} for the shipped R1 configuration)
 
     p = inputParser;
     addParameter(p, 'NumUtterances', 800);
@@ -77,9 +80,9 @@ function stats = prepare_training_data(varargin)
         clean = clean(1:n);
         noisy = noisy(1:n);
         noise = noisy - clean;
-        magClean = abs(stft(clean, winLen, hop));
-        magNoisy = abs(stft(noisy, winLen, hop));
-        magNoise = abs(stft(noise, winLen, hop));
+        magClean = abs(stftFrames(clean, winLen, hop));
+        magNoisy = abs(stftFrames(noisy, winLen, hop));
+        magNoise = abs(stftFrames(noise, winLen, hop));
         logMag = log1p(magNoisy);
         irm = computeIRM(magClean, magNoise);
         numFrames = size(logMag, 2);

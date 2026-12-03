@@ -130,6 +130,16 @@ before this test run, per protocol; it was **not** re-tuned after
 seeing these numbers, and this paragraph is the disclosure of
 what the trade bought and what it cost.
 
+> **Metric note (Dec 2026):** the table above is the 2026-11-27
+> evaluation measured with the project's own metric
+> implementations (pre-switch, hand-written metrics). The
+> Dec 2026 re-evaluation with the Audio Toolbox `stoi`/`sisnr`
+> supersedes it as the current result — CNN 5.25 / 11.96 /
+> 0.917 / 13.66, STOI gap 0.003 — and `reports/metrics_summary.csv`
+> now holds that run. This section is kept as the
+> model-selection record of the run that chose the operating
+> point.
+
 ## v3 complex-mask attempt (2026-11-28) — failed validation, root cause found
 
 A second-generation model was attempted in the advanced upgrade

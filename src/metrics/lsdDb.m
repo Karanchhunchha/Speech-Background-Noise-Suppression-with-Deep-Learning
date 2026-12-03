@@ -7,8 +7,8 @@ function v = lsdDb(clean, est)
 
     winLen = 512;
     hop = 256;
-    S = stft(clean, winLen, hop);
-    E = stft(est, winLen, hop);
+    S = stftFrames(clean, winLen, hop);
+    E = stftFrames(est, winLen, hop);
     numFrames = min(size(S, 2), size(E, 2));
     logDiff = 10 * log10((abs(S(:, 1:numFrames)) .^ 2 + 1e-12) ./ ...
                          (abs(E(:, 1:numFrames)) .^ 2 + 1e-12));

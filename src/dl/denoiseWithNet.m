@@ -50,7 +50,7 @@ function enhanced = denoiseWithNet(noisy, fs, model, varargin)
     winLen = model.winLen;
     hop = model.hop;
     segLen = model.segLen;
-    S = stft(noisy, winLen, hop);
+    S = stftFrames(noisy, winLen, hop);
     mag = abs(S);
     phase = angle(S);
     numFrames = size(S, 2);
@@ -75,7 +75,7 @@ function enhanced = denoiseWithNet(noisy, fs, model, varargin)
     for s = starts
         cols = s:(s + segLen - 1);
         patch = (logMag(:, cols) - model.mu) / model.sigma;
-        pred = predict(model.net, reshape(single(patch), [size(patch, 1), size(patch, 2), 1, 1]));
+        pred = predictMask(model.net, reshape(single(patch), [size(patch, 1), size(patch, 2), 1, 1]));
         pred = double(reshape(pred, size(patch)));
         maskSum(:, cols) = maskSum(:, cols) + pred;
         maskCount(:, cols) = maskCount(:, cols) + 1;
@@ -88,7 +88,27 @@ function enhanced = denoiseWithNet(noisy, fs, model, varargin)
     if maskFloor > 0
         mask = max(mask, maskFloor);
     end
-    enhanced = istft((mask .* mag) .* exp(1i * phase), winLen, hop, numel(noisy));
+    enhanced = istftFrames((mask .* mag) .* exp(1i * phase), winLen, hop, numel(noisy));
+end
+
+function pred = predictMask(net, patch)
+%PREDICTMASK Predict with either network container type.
+%   Artifacts in this project hold either a SeriesNetwork (the
+%   shipped R1 path, trained with trainNetwork in TRAIN_MODEL) or a
+%   dlnetwork (the TRAIN_MODEL_TRAINNET path and the v3 complex-mask
+%   model). Both are predicted here through the branch for their
+%   type: a SeriesNetwork takes the plain numeric array as before
+%   (the call is unchanged, so R1 inference is bit-identical); a
+%   dlnetwork takes the same array as a dlarray with 'SSCB'
+%   dimensions (the patch layout is height x width x channels x
+%   batch). For identical weights the two branches return identical
+%   numbers — asserted in tests/test_ModelTypeBranch.m.
+
+    if isa(net, 'dlnetwork')
+        pred = extractdata(predict(net, dlarray(single(patch), 'SSCB')));
+    else
+        pred = predict(net, patch);
+    end
 end
 
 function enhanced = denoiseCRM(noisy, model)
@@ -103,7 +123,7 @@ function enhanced = denoiseCRM(noisy, model)
     winLen = model.winLen;
     hop = model.hop;
     segLen = model.segLen;
-    S = stft(noisy, winLen, hop);
+    S = stftFrames(noisy, winLen, hop);
     mag = abs(S);
     numFrames = size(S, 2);
     if numFrames < segLen
@@ -133,7 +153,7 @@ function enhanced = denoiseCRM(noisy, model)
         patch(:, :, 1) = single(real(S(:, cols)) / model.specScale);
         patch(:, :, 2) = single(imag(S(:, cols)) / model.specScale);
         patch(:, :, 3) = single((logMag(:, cols) - model.mu) / model.sigma);
-        pred = predict(model.net, reshape(patch, [size(patch, 1), size(patch, 2), 3, 1]));
+        pred = predictMask(model.net, reshape(patch, [size(patch, 1), size(patch, 2), 3, 1]));
         pred = double(reshape(pred, [size(S, 1), segLen, 2]));
         mask = maskBound * tanh(pred);
         mReSum(:, cols) = mReSum(:, cols) + mask(:, :, 1);
@@ -143,5 +163,5 @@ function enhanced = denoiseCRM(noisy, model)
     mRe = mReSum ./ max(maskCount, 1);
     mIm = mImSum ./ max(maskCount, 1);
     estSpec = (mRe + 1i * mIm) .* S;
-    enhanced = istft(estSpec, winLen, hop, numel(noisy));
+    enhanced = istftFrames(estSpec, winLen, hop, numel(noisy));
 end

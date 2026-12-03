@@ -8,6 +8,9 @@ function results = analyze_listening_test(varargin)
 %
 %   If no ratings have been collected yet, it says so plainly and
 %   returns an empty table — ratings are never invented by this tool.
+%   When ratings exist, the summary is also written to
+%   reports/listening_test_results.csv (the file the MathWorks
+%   review asks to commit alongside the filled sheet and key).
 
     p = inputParser;
     p.addParameter('TestDir', 'listening_test', @ischar);
@@ -45,4 +48,9 @@ function results = analyze_listening_test(varargin)
     results = cell2table(rows, 'VariableNames', ...
         {'Method', 'NumRatings', 'MeanRating', 'CI95_Low', 'CI95_High'});
     disp(results);
+    reportDir = fullfile(rootDir, 'reports');
+    if ~exist(reportDir, 'dir'); mkdir(reportDir); end
+    outFile = fullfile(reportDir, 'listening_test_results.csv');
+    writetable(results, outFile);
+    fprintf('Wrote %s\n', outFile);
 end

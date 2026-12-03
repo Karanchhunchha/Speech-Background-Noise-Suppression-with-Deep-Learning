@@ -3,6 +3,86 @@
 All notable changes to this project are recorded here. Versions
 follow the submission history; dates are IST.
 
+## [Resubmission] — MathWorks review round (2026-12-02)
+
+Fixes made in response to the MathWorks revise-and-resubmit
+review of 2 Dec 2026, mapped to the review items:
+
+### A — Subjective listening test (brief step 5)
+- Tooling completed: `tools/make_listening_test.m` now includes
+  LogMMSE — 5 pairs × 5 methods = 25 blinded clips, with
+  `answer_key.csv`, a blank `rating_sheet.csv` and the protocol
+  in `reports/listening_test/`. **Ratings are not yet
+  collected** — no MOS is claimed anywhere; collection from
+  real listeners is pending.
+
+### B — Sample runs overwrote the canonical reports
+- `evaluate_models` gained an `'OutputDir'` option; the sample
+  fallback writes only to `reports/sample/` (now also covered
+  by `.gitignore`). Verified live: after a sample run the
+  committed 824-file reports were byte-unchanged and
+  `verify_submission()` still passed.
+
+### C — Training path did not reproduce the shipped R1 model
+- `train_model()` defaults are now the R1 configuration (1,600
+  utterances, 16 epochs, speakers `{'p236','p254'}` excluded);
+  `main('Full', true)` fetches
+  `download_data('ExtraTrainShards', 1)` before training; a
+  retrain saves to `models/denoiseNet_retrained.mat` by
+  default and never silently overwrites the shipped
+  `models/denoiseNet.mat`.
+
+### D — Required toolboxes not used for reported metrics
+- Reported STOI / SI-SDR now come from the Audio Toolbox
+  `stoi` / `sisnr` in `evaluate_models.m` and
+  `tools/evaluate_dns.m` (evaluation errors loudly if they are
+  unavailable); the project implementations remain as test
+  cross-checks. `src/audio/stft.m` / `istft.m` renamed to
+  `stftFrames.m` / `istftFrames.m` (numerics unchanged) so
+  they no longer shadow the Signal Processing Toolbox
+  functions.
+
+### E — Documentation consistency
+- README, `REVIEWERGUIDE.md`, `FINAL_SUBMISSION_REPORT.md`
+  and `docs/ARCHITECTURE.md` aligned to the verified numbers
+  below; literature item 5 corrected to Choi et al.
+  (Interspeech 2020, arXiv:2006.00687); results chart and
+  real-time table regenerated including LogMMSE;
+  `DATASET.md`, `REPRODUCIBILITY.md` and `RELEASENOTES.md`
+  added.
+
+### F — Optional suggestions
+- Not adopted in this resubmission; recorded as future work
+  in `RELEASENOTES.md` (`trainnet` migration, `visqol`,
+  `enhanceSpeech` baseline, `audioDatastore`,
+  `dsp.AsyncBuffer` streaming).
+
+### Verified (2 Dec 2026, MATLAB Online, R2026b)
+- Full 824-file re-evaluation with the Audio Toolbox metrics:
+  CNN 5.25 / 11.96 / 0.917 / 13.66 (SegSNR / LSD / STOI /
+  SI-SDR); test suite 30 passed / 0 failed / 0 incomplete;
+  `verify_submission()` ALL CHECKS PASSED, including the
+  metric-reproduction step.
+
+### Addendum (2 Dec 2026, later) — Section 6 toolbox adoption + AI-agent panel
+- The §F items were implemented locally after all (commits
+  `79926104`, with the STFT-wrapper argument fix in `3a3c696`):
+  `trainnet` path (`train_model_trainnet.m`), `visqol` and
+  `enhanceSpeech` hooks, `audioDatastore` listing,
+  `dsp.AsyncBuffer` streaming, and `stftFrames`/`istftFrames`
+  delegation to the Signal Processing Toolbox `stft`/`istft`.
+  All are MATLAB-pending — none is claimed as verified until
+  the verification run; the record is in
+  `reports/resubmission/TOOLBOX_USAGE.md`. §F's "not adopted"
+  is superseded by this entry.
+- A first listening panel — five AI-agent raters, 125 ratings —
+  was collected and committed
+  (`reports/listening_test_results.csv`; CNN MOS 4.04),
+  labelled as an AI-agent panel wherever reported. §A's "not
+  yet collected" is superseded for that panel only: no listener
+  ratings exist, no listener MOS is claimed, and the listener
+  panel is Pending at Karan level.
+
 ## [Unreleased] — advanced upgrade round (2026-11-28)
 
 ### Added
@@ -61,7 +141,7 @@ follow the submission history; dates are IST.
   2.82 dB SegSNR / 12.72 LSD / 0.920 STOI / 9.52 SI-SDR, between
   Wiener and spectral subtraction; every pre-existing row
   reproduces its shipped value exactly. CNN unchanged:
-  5.63 / 11.90 / 0.920 / 14.20.
+  5.63 / 11.90 / 0.920 / 14.20 (pre-switch values, project's own metrics).
 - **`buildtool` full pass** (2026-11-28): code check 0 errors on
   52 files, 30/30 tests, `verify_submission` ALL CHECKS PASSED.
   README results table regenerated from the 5-method summary;

@@ -66,7 +66,7 @@ function demo_denoise(varargin)
         figCleanup = onCleanup(@() close(fig));
         for k = 1:numel(panels)
             subplot(numel(panels), 1, k);
-            S = stft(panels{k}, 512, 256);
+            S = stftFrames(panels{k}, 512, 256);
             imagesc(20 * log10(abs(S) + 1e-6));
             axis xy;
             colorbar;

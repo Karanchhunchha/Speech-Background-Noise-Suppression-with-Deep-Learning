@@ -110,8 +110,8 @@ function model = train_model_v3(varargin)
                 continue;
             end
             n = min(numel(clean), numel(noisy));
-            Sc = stft(clean(1:n), winLen, hop);
-            Sn = stft(noisy(1:n), winLen, hop);
+            Sc = stftFrames(clean(1:n), winLen, hop);
+            Sn = stftFrames(noisy(1:n), winLen, hop);
             numFrames = min(size(Sc, 2), size(Sn, 2));
             if numFrames < segLen
                 skipped = skipped + 1;
@@ -176,7 +176,7 @@ function [mu, sigma, specScale] = computeStats(pairs, winLen, hop)
     powSum = 0; powCount = 0;
     for i = 1:numel(sampleIdx)
         [noisy, ~] = audioread(pairs(sampleIdx(i)).noisyFile);
-        S = stft(noisy, winLen, hop);
+        S = stftFrames(noisy, winLen, hop);
         lm = log1p(abs(S));
         logSum = logSum + sum(lm(:));
         logSqSum = logSqSum + sum(lm(:) .^ 2);

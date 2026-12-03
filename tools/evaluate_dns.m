@@ -13,7 +13,13 @@ function summary = evaluate_dns()
 %
 %   Methods: Noisy, SpectralSubtraction, Wiener, LogMMSE, CNN.
 %   Metrics (same definitions as evaluate_models.m): SegSNR via
-%   segSnrDb, LSD via lsdDb, STOI via stoiScore, SI-SDR via sisdrDb.
+%   segSnrDb, LSD via lsdDb, and the REPORTED STOI / SI-SDR via the
+%   Audio Toolbox functions stoi(processed, reference, fs) and
+%   sisnr(processed, reference) (MathWorks review, Dec 2026;
+%   Audio Toolbox argument order is processed first, reference
+%   second). The project's stoiScore/sisdrDb remain only as
+%   cross-check implementations used by the tests. If stoi/sisnr
+%   are unavailable this script errors loudly - no silent fallback.
 
 rootDir = setup();
 cleanDir = fullfile(rootDir, 'data_dns', 'clean');
@@ -37,6 +43,14 @@ for k = 1:nPairs
     assert(isfile(pairs(k).noisyFile), 'evaluate_dns:MissingFile', 'Missing noisy file: %s', pairs(k).noisyFile);
 end
 
+if exist('stoi', 'file') == 0 || exist('sisnr', 'file') == 0
+    error('evaluate_dns:AudioToolboxRequired', ...
+        ['Audio Toolbox is required: the reported STOI and SI-SDR ' ...
+         'metrics are computed with the Audio Toolbox functions ' ...
+         'stoi and sisnr (MathWorks review, Dec 2026). There is no ' ...
+         'silent fallback to the project cross-check metrics.']);
+end
+
 modelFile = fullfile(rootDir, 'models', 'denoiseNet.mat');
 assert(isfile(modelFile), 'evaluate_dns:NoModel', 'Shipped model not found: %s', modelFile);
 model = loadDenoiseModel(modelFile);
@@ -46,7 +60,9 @@ nMethods = numel(methodNames);
 
 seg = zeros(nPairs, nMethods);
 lsd = zeros(nPairs, nMethods);
-stoi = zeros(nPairs, nMethods);
+% NOTE: not named "stoi" — a variable of that name would shadow the
+% Audio Toolbox stoi() function and turn the call below into indexing.
+stoiVals = zeros(nPairs, nMethods);
 sisdr = zeros(nPairs, nMethods);
 inputSnr = zeros(nPairs, 1);
 
@@ -77,8 +93,17 @@ for i = 1:nPairs
     for m = 1:nMethods
         seg(i, m) = segSnrDb(clean, enhanced{m});
         lsd(i, m) = lsdDb(clean, enhanced{m});
-        stoi(i, m) = stoiScore(clean, enhanced{m}, fs);
-        sisdr(i, m) = sisdrDb(clean, enhanced{m});
+        % Reported metrics: Audio Toolbox stoi / sisnr (processed
+        % signal first, reference second; equal lengths required,
+        % so truncate both to the shorter length, column vectors).
+        nMet = min(numel(clean), numel(enhanced{m}));
+        procVec = enhanced{m}(1:nMet); procVec = procVec(:);
+        refVec = clean(1:nMet);        refVec = refVec(:);
+        stoiVals(i, m) = stoi(procVec, refVec, fs);
+        % sisnr returns SI-SNR in dB; with its default
+        % SubtractMean=true it is the scale-invariant metric
+        % reported here as SI-SDR (same definition as sisdrDb).
+        sisdr(i, m) = sisnr(procVec, refVec);
     end
 
     if mod(i, 25) == 0
@@ -87,13 +112,13 @@ for i = 1:nPairs
 end
 
 for m = 1:nMethods
-    bad = ~isfinite(seg(:, m)) | ~isfinite(lsd(:, m)) | ~isfinite(stoi(:, m));
+    bad = ~isfinite(seg(:, m)) | ~isfinite(lsd(:, m)) | ~isfinite(stoiVals(:, m));
     if any(bad)
         disp(['  ' num2str(sum(bad)) ' file(s) with non-finite metrics for ' methodNames{m} ' (set to NaN):']);
         disp(string({pairs(bad).id})');
         seg(bad, m) = NaN;
         lsd(bad, m) = NaN;
-        stoi(bad, m) = NaN;
+        stoiVals(bad, m) = NaN;
     end
 end
 
@@ -101,14 +126,14 @@ perFile = table(string({pairs.id})', inputSnr, 'VariableNames', {'File', 'InputS
 for m = 1:nMethods
     perFile.(sprintf('SegSNR_%s', methodNames{m})) = seg(:, m);
     perFile.(sprintf('LSD_%s', methodNames{m})) = lsd(:, m);
-    perFile.(sprintf('STOI_%s', methodNames{m})) = stoi(:, m);
+    perFile.(sprintf('STOI_%s', methodNames{m})) = stoiVals(:, m);
     perFile.(sprintf('SISDR_%s', methodNames{m})) = sisdr(:, m);
 end
 
 summary = table(string(methodNames)', ...
     mean(seg, 1, 'omitnan')', std(seg, 0, 1, 'omitnan')', ...
     mean(lsd, 1, 'omitnan')', ...
-    mean(stoi, 1, 'omitnan')', std(stoi, 0, 1, 'omitnan')', ...
+    mean(stoiVals, 1, 'omitnan')', std(stoiVals, 0, 1, 'omitnan')', ...
     mean(sisdr, 1, 'omitnan')', std(sisdr, 0, 1, 'omitnan')', ...
     'VariableNames', {'Method', 'SegSNR_dB', 'SegSNR_Std', 'LSD_dB', ...
     'STOI', 'STOI_Std', 'SISDR_dB', 'SISDR_Std'});

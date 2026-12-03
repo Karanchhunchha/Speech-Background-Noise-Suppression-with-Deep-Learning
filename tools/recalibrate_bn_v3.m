@@ -82,7 +82,7 @@ function model = recalibrate_bn_v3(varargin)
             if fsN ~= 16000
                 continue;
             end
-            Sn = stft(noisy, winLen, hop);
+            Sn = stftFrames(noisy, winLen, hop);
             numFrames = size(Sn, 2);
             if numFrames < segLen
                 continue;

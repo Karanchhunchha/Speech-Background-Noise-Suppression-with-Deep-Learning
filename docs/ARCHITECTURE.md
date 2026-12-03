@@ -10,15 +10,15 @@ How this project is put together, and why. For results see
 download_data        VoiceBank-DEMAND (pinned revision, SHA-256
                      verified) -> data/voicebank/{clean,noisy}_{train,test}
 prepare_training_data  STFT -> log-magnitude patches + IRM targets
-                     -> data/training_patches.mat      (model v1)
-train_model          trainNetwork, regression head     (model v1)
+                     -> data/training_patches.mat      (model R1)
+train_model          trainNetwork, regression head     (model R1)
 train_model_v3       custom dlnetwork loop, on-the-fly random crops,
                      per-epoch checkpoints             (model v3)
 evaluate_models      all methods on the 824-file test set ->
                      reports/metrics_{per_file,summary,by_snr}.csv,
                      reports/EVALUATION.md
 demo_denoise         before/after audio + spectrograms for one file
-demo_realtime        simulated streaming timings per method
+demo_realtime        streaming timings per method (dsp.AsyncBuffer)
 verify_submission    the self-check gate (products, tests, metric
                      reproduction, README consistency, model loads)
 buildtool            check + test + verify in one command (buildfile.m)
@@ -26,16 +26,26 @@ buildtool            check + test + verify in one command (buildfile.m)
 
 ## Signal processing core (`src/audio`, `src/metrics`)
 
-Everything is hand-written base MATLAB — no toolbox dependency —
-so the project runs on a stock MATLAB + Deep Learning Toolbox
-install:
+The metrics and baselines are project code in `src/`; the
+STFT/ISTFT wrappers delegate to the Signal Processing Toolbox,
+and the reported STOI and SI-SDR metrics come from the Audio
+Toolbox (`stoi` / `sisnr`, see `evaluate_models.m`), as the
+brief requires:
 
-- `stft` / `istft`: 512-sample Hann window, 256 hop, overlap-add
-  with window-envelope normalisation. Cross-checked against the
-  Signal Processing Toolbox `stft` in
-  `tests/test_ToolboxCrossCheck.m`.
-- Metrics: segmental SNR, log-spectral distance, SI-SDR, and STOI.
-  The STOI implementation follows Taal et al. (2011) exactly
+- `stftFrames` / `istftFrames`: 512-sample Hann window, 256 hop,
+  overlap-add with window-envelope normalisation. Renamed from
+  `stft`/`istft` (Dec 2026) so they no longer shadow the Signal
+  Processing Toolbox functions; the bodies now delegate to the
+  toolbox `stft`/`istft`, keeping the project's framing
+  (pre-padding, one-sided spectrum) in the wrappers. The
+  delegation is verified equivalent to the legacy hand-written
+  implementations to ≤ 1e-6 in
+  `tests/testToolboxEquivalence.m` (5/5 in the final battery,
+  2 Dec 2026), and cross-checked against the Signal Processing
+  Toolbox `stft` in `tests/test_ToolboxCrossCheck.m`.
+- Metrics: segmental SNR and log-spectral distance are computed
+  in `src/metrics/`; the reported STOI/SI-SDR come from the
+  Audio Toolbox. The project's own STOI implementation follows Taal et al. (2011) exactly
   (256-sample analysis window zero-padded to 512, one-third-octave
   bands snapped to DFT bins, time-domain silence removal) and was
   verified against the reference `pystoi` implementation to within
@@ -60,7 +70,7 @@ frequency-smoothed), so the comparison isolates the estimator:
 
 ## Learned models (`src/dl`)
 
-- **v1 — IRM CNN (shipped).** Five 3×3 convolutions (~24k
+- **R1 — IRM CNN (shipped).** Five 3×3 convolutions (~24k
   parameters) mapping a standardised log-magnitude segment
   (257×64) to an ideal ratio mask; noisy phase reused at
   synthesis. Trained with `trainNetwork` on precomputed patches
@@ -72,8 +82,9 @@ frequency-smoothed), so the comparison isolates the estimator:
   ~180k parameters, predicting a **complex** ratio mask
   (2·tanh-bounded) from a 3-channel input (noisy real, noisy
   imaginary, standardised log-magnitude) — phase is corrected,
-  not reused. Trained on the full training corpus with a custom
-  `dlnetwork` loop (`train_model_v3`): one fresh random crop per
+  not reused. Trained with a custom
+  `dlnetwork` loop (`train_model_v3`) on the downloaded training
+  corpus: one fresh random crop per
   utterance per epoch, masked-spectrum loss (complex MSE +
   0.5 × magnitude MSE, `modelLossCRM`), Adam with gradient
   clipping, and a resumable checkpoint after every epoch.

@@ -3,35 +3,43 @@ function model = train_model(varargin)
 %   model = TRAIN_MODEL() trains the network from BUILDENOISENET on the
 %   patches built by PREPARE_TRAINING_DATA (building them first if the
 %   patch file is missing) and saves the artifact to
-%   models/denoiseNet.mat: the trained network plus the log-magnitude
-%   standardisation constants and STFT configuration that
-%   DENOISEWITHNET needs.
+%   models/denoiseNet_retrained.mat (default): the trained network
+%   plus the log-magnitude standardisation constants and STFT
+%   configuration that DENOISEWITHNET needs. The retrained file
+%   NEVER silently overwrites the shipped models/denoiseNet.mat;
+%   pass 'ModelFile', 'denoiseNet.mat' explicitly only if replacing
+%   the shipped artifact is really intended.
 %
 %   Name-value options:
-%     'Epochs'   training epochs (default 24)
+%     'Epochs'   training epochs (default 16, the R1 configuration)
 %     'Quick'    true for a short smoke run: 60 utterances, 4 crops,
 %                3 epochs (default false)
 %     'NumUtterances' / 'CropsPerUtterance'
-%                patch configuration for a full run (defaults 800 / 6)
+%                patch configuration for a full run (defaults
+%                1600 / 6, the R1 configuration)
 %     'Seed'     RNG seed for the training shuffle (default 42), so a
 %                repeated run on the same patches is reproducible
-%     'ExcludeSpeakers' speakers to hold out of training (default {};
+%     'ExcludeSpeakers' speakers to hold out of training (default
+%                {'p236','p254'} — the R1 validation speakers;
 %                forwarded to PREPARE_TRAINING_DATA)
 %     'ModelFile' file name under models/ to save to (default
-%                'denoiseNet.mat' — the shipped artifact; Phase-1
-%                candidates use their own names so the shipped model
-%                is never overwritten by an experiment)
-%   The defaults are the shipped model's configuration: 800 utterances,
-%   4,800 patches, 24 epochs (about 55 minutes on CPU in MATLAB Online).
+%                'denoiseNet_retrained.mat', so a retrain never
+%                silently replaces the shipped
+%                models/denoiseNet.mat)
+%   The defaults are the shipped R1 model's configuration: 1,600
+%   utterances, 9,600 patches, 16 epochs, speakers p236 and p254
+%   excluded from training. Reproducing R1 also needs the extra
+%   training shard: download_data('ExtraTrainShards', 1) first
+%   (main('Full', true) does this automatically).
 
     p = inputParser;
-    addParameter(p, 'Epochs', 24);
+    addParameter(p, 'Epochs', 16);
     addParameter(p, 'Quick', false);
-    addParameter(p, 'NumUtterances', 800);
+    addParameter(p, 'NumUtterances', 1600);
     addParameter(p, 'CropsPerUtterance', 6);
     addParameter(p, 'Seed', 42);
-    addParameter(p, 'ExcludeSpeakers', {});
-    addParameter(p, 'ModelFile', 'denoiseNet.mat');
+    addParameter(p, 'ExcludeSpeakers', {'p236', 'p254'});
+    addParameter(p, 'ModelFile', 'denoiseNet_retrained.mat');
     parse(p, varargin{:});
     excludeSpeakers = sort(cellstr(p.Results.ExcludeSpeakers));
 

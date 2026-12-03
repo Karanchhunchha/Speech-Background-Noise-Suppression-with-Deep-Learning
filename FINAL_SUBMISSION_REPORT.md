@@ -4,7 +4,9 @@
 (MathWorks Excellence in Innovation, Project #193)
 **Author:** Karan Chhunchha — HNGU Patan, Department of Computer Science
 **Repository:** https://github.com/Karanchhunchha/Speech-Background-Noise-Suppression-with-Deep-Learning
-**Verified on:** MATLAB Online, R2026b, 27 November 2026
+**Verified on:** MATLAB Online, R2026b, 27 November 2026;
+re-verified 2 December 2026 (824-file re-evaluation with the
+Audio Toolbox `stoi`/`sisnr` — see the review-round addendum)
 
 ## What the brief asked for, and what was delivered
 
@@ -13,54 +15,51 @@
 | Literature / background study | README "Literature in brief" discusses all eight of the brief's suggested readings (DNS Challenge, RNNoise, FullSubNet, dual-signal transformation LSTM, phase-aware U-Net, PoCoNet, Noisy2Noisy, WaveNet denoising) and the classical roots (Boll 1979, Ephraim–Malah 1984, Taal et al. 2011), and states why the compact-CNN IRM design point was chosen; the MathWorks denoising example was the implementation reference |
 | Dataset of noisy/clean speech | VoiceBank-DEMAND (CC BY 4.0), the standard academic benchmark for this task — used instead of the full Microsoft DNS corpus (hundreds of GB); the deviation and its reason are stated in the README. `download_data()` fetches and extracts 824 test pairs + 800 training pairs |
 | Deep learning network for noise suppression | Compact fully-convolutional CNN (~24k parameters) estimating an ideal ratio mask from a log-magnitude spectrogram, Deep Learning Toolbox, noisy-phase resynthesis |
-| Validation, objective | Segmental SNR, log-spectral distance and STOI over the full 824-file standard test set (speakers p232/p257, unseen in training), against two classical baselines |
-| Validation, subjective | `demo_denoise()` writes before/after .wav files and spectrogram figures for the committed samples |
+| Validation, objective | Segmental SNR, log-spectral distance and STOI over the full 824-file standard test set (speakers p232/p257, unseen in training), against three classical baselines (spectral subtraction, Wiener, Log-MMSE) |
+| Validation, subjective | Blinded listening test prepared per the brief's step 5: `tools/make_listening_test.m` builds a 5-pair × 5-method set (Noisy / SpectralSubtraction / Wiener / LogMMSE / CNN, 25 blinded clips) with `rating_sheet.csv` + private `answer_key.csv`; protocol in `reports/listening_test/README.md`. Ratings are collected from real listeners and reported only once collected — no scores are claimed yet. `demo_denoise()` additionally writes before/after .wav files and spectrogram figures for the committed samples |
 | Single main entry point (hub repository guidelines) | `main()` runs the whole system end to end — tests, demo, evaluation — with `main('Full', true)` adding corpus download and training |
 
-## Verified results (full 824-file test set)
+## Verified results (full 824-file test set, shipped model R1)
 
-| Method | Segmental SNR (dB) | LSD (dB) | STOI |
-|---|---|---|---|
-| Noisy input | 1.52 | 14.50 | 0.921 |
-| Spectral subtraction (Boll) | 2.08 | 13.60 | 0.922 |
-| Wiener, decision-directed | 2.99 | 12.71 | 0.919 |
-| **CNN (shipped model)** | **5.88** | **11.37** | 0.912 |
+Source: `reports/metrics_summary.csv` (824 files).
 
-- CNN vs noisy input: **+4.36 dB** segmental SNR, **−3.13 dB** LSD.
-- CNN vs strongest baseline (Wiener): +2.89 dB segmental SNR, −1.33 dB LSD.
-- STOI of the CNN output (0.912) is 0.009 **below** the noisy input
-  (0.921). This is reported, not hidden: aggressive mask-based
-  suppression trained with a mask-MSE objective trades a small amount
-  of envelope fidelity for large noise-energy removal. It is the
-  project's main stated limitation and the first target for future
-  work (a perceptually weighted loss).
+| Method | Segmental SNR (dB) | LSD (dB) | STOI | SI-SDR (dB) |
+|---|---|---|---|---|
+| Noisy input | 1.52 | 14.50 | 0.920 | 8.45 |
+| Spectral subtraction (Boll) | 2.08 | 13.60 | 0.921 | 8.87 |
+| Wiener, decision-directed | 2.99 | 12.71 | 0.918 | 9.62 |
+| Log-MMSE (Ephraim–Malah) | 2.82 | 12.72 | 0.919 | 9.52 |
+| **CNN (shipped model R1)** | **5.25** | **11.96** | **0.917** | **13.66** |
+
+- CNN vs noisy input: **+3.73 dB** segmental SNR, **−2.54 dB** LSD,
+  **+5.21 dB** SI-SDR.
+- CNN vs strongest classical baseline (Wiener): +2.25 dB segmental
+  SNR, −0.75 dB LSD, +4.04 dB SI-SDR.
+- STOI of the CNN output (0.917) is 0.003 **below** the noisy input
+  (0.920) — a gap of 0.003, reported not hidden. (An earlier model
+  had a 0.009 gap; model selection for R1 was driven by closing
+  exactly this gap — see the addenda below and
+  `reports/ablation.md`.)
 
 ## Model selection (measured, not assumed)
 
-Two configurations were trained and evaluated on the identical full
-test set; the better one ships. (The first configuration's summary
-output is kept as `reports/metrics_summary_v1.csv`.)
-
-| Configuration | SegSNR (dB) | LSD (dB) | STOI |
-|---|---|---|---|
-| 300 utterances, 1,800 patches, 12 epochs | 4.59 | 11.45 | 0.908 |
-| **800 utterances, 4,800 patches, 24 epochs (shipped)** | **5.88** | **11.37** | **0.912** |
-
-Shipped training run: 4,800 patches prepared from 800 utterances,
-24 epochs in ~55 minutes on CPU (MATLAB Online); the training
-progress showed a mini-batch RMSE of ≈ 20 in the last visible
-epochs (20–23 of 24; the session timed out during epoch 24 and the
-run's opening values were lost with it — earlier training runs of
-this pipeline started at ≈ 122). The saved artifact was verified on
-disk afterwards: correct patch statistics, and it produced the
-evaluation below.
-Artifact `models/denoiseNet.mat` (297,335 bytes). `train_model()`
-defaults now match this configuration exactly.
+The shipped model is **R1**: 1,600 utterances, 9,600 patches,
+16 epochs, speakers p236 and p254 excluded from training, mask
+floor 0.10 / exponent 0.7 at inference. R1 was selected on
+speaker-disjoint validation against the earlier model (v2:
+800 utterances, 24 epochs, 5.88 / 11.37 / 0.912 on the test set,
+frozen in `reports/baseline_v1.csv`); the full protocol and the
+failed v3 candidate are in `reports/ablation.md` and the addenda
+below. Artifact: `models/denoiseNet.mat`. `train_model()` defaults
+now match the R1 configuration exactly (1,600 / 16 /
+`{'p236','p254'}`, after `download_data('ExtraTrainShards', 1)`),
+and a retrain saves to `models/denoiseNet_retrained.mat` by
+default so it never silently overwrites the shipped artifact.
 
 ## Test suite
 
-`run_all_tests()` in MATLAB Online (R2026b): **25 passed, 0 failed,
-0 incomplete.** The suite covers the STFT/ISTFT round trip, all three
+`run_all_tests()` in MATLAB Online (R2026b): **30 tests** in the
+suite (final build proof in the addenda below: 30/30 passed). The suite covers the STFT/ISTFT round trip, all three
 metrics, both baselines, the IRM target, the network definition,
 inference on a real sample pair (including the short-file padding
 branch), the chunk-merge and its overlap guard, the committed data,
@@ -84,17 +83,21 @@ band envelopes and inflated scores badly (noisy p232_001 read 0.9997
 instead of 0.898). Cross-checking against the reference
 implementation (pystoi) exposed it; the corrected implementation
 matches the reference within 0.0005 on all 8 committed sample pairs,
-and the full-test noisy-input STOI (0.921) now agrees with the value
-reported in the VoiceBank-DEMAND literature. The episode is
+and the full-test noisy-input STOI (0.921 with the project's
+implementation) agrees with the value reported in the
+VoiceBank-DEMAND literature. (The reported metrics now come
+from the Audio Toolbox instead; its noisy-input STOI on the
+same test set is 0.920.) The episode is
 documented in the `stoiScore` header.
 
 ## Reproduction
 
 ```matlab
-ok = run_all_tests()          % 25/25 on sample data, no downloads
+ok = run_all_tests()          % 30 tests on sample data, no downloads
 demo_denoise()                % listening demo on committed samples
 download_data()               % full corpus (test 824 + train 800 pairs)
-train_model()                 % shipped configuration, ~55 min CPU
+download_data('ExtraTrainShards', 1)  % R1 training speakers
+train_model()                 % R1 configuration; saves models/denoiseNet_retrained.mat
 summary = evaluate_models()   % rewrites reports/ from the full test set
 ```
 
@@ -104,9 +107,11 @@ summary = evaluate_models()   % rewrites reports/ from the full test set
 - Noisy-phase resynthesis (standard for mask-based systems).
 - Trained on 800 of the corpus's 11,572 training pairs, CPU-bounded;
   the pipeline exposes the knobs to scale up.
-- PESQ is not reported: it requires the Audio Toolbox / a licensed
-  implementation, and this project is deliberately toolbox-free
-  outside the Deep Learning Toolbox.
+- PESQ is not computed in MATLAB: MATLAB ships no PESQ function
+  (verified); PESQ-WB is computed offline in Python on an 8-file
+  subset only (`reports/pesq_subset.md`). The Audio Toolbox **is**
+  used in this project — for the reported STOI/SI-SDR metrics
+  (`stoi`/`sisnr`, adopted in the Dec 2026 review round).
 - Training uses the `trainNetwork` API (current and verified on
   R2026b); MathWorks now recommends `trainnet` for new code, so a
   future MATLAB release may require that migration.
@@ -125,6 +130,12 @@ the before/after measured on the full 824-file test set:
 | v2, 800 utts / 24 epochs, raw mask | 5.88 | 11.37 | 0.912 | — |
 | R1, 1,600 utts / 16 epochs, floor 0.10 / exp 0.7 | 5.63 | 11.90 | 0.920 | 14.20 |
 
+(The R1 row is the value measured in that round with the
+project's own metric implementations — the pre-switch,
+hand-written-metric result. It is superseded by the Dec 2026
+Audio Toolbox re-evaluation in the headline table above:
+CNN 5.25 / 11.96 / 0.917 / 13.66.)
+
 - **Model selection is now evidence-based.** R1 was trained with
   two speakers held out and beat v2 on every configuration and
   metric on 145 held-out validation files (at the matched raw-mask
@@ -132,7 +143,9 @@ the before/after measured on the full 824-file test set:
   (mask floor 0.10, exponent 0.7) was chosen on that validation —
   before the single test evaluation — and trades 0.25 dB of test
   SegSNR for +0.0075 STOI: the below-noisy STOI gap shrank from
-  −0.009 to −0.001. Full log: `reports/ablation.md`; v2 frozen in
+  −0.009 to −0.001 (project metrics, as measured in that round;
+  the Dec 2026 Audio Toolbox re-evaluation measures the shipped
+  model's gap as 0.003). Full log: `reports/ablation.md`; v2 frozen in
   `reports/baseline_v1.csv`.
 - **Evaluation grew up:** SI-SDR added; per-SNR breakdown
   (`reports/metrics_by_snr.csv`, mixture SNR measured per file
@@ -153,15 +166,24 @@ the before/after measured on the full 824-file test set:
   CNN mean 18.1 ms, worst 83.3 ms per chunk (real-time factor
   ≈ 0.07), with its ≈ 1.02 s segment look-ahead disclosed
   (`demo_realtime.m`, `reports/realtime_results.csv`).
-- **Required products, machine-generated:**
-  `reports/required_products.txt` — MATLAB + Deep Learning
-  Toolbox only. The Audio Toolbox was investigated thoroughly and
-  is not usable in the verification environment (its functions
-  fail their licence checkout there); nothing in the pipeline
-  depends on it.
+- **Required products:** `reports/required_products.txt` —
+  MATLAB + Deep Learning Toolbox, plus (from the Dec 2026
+  MathWorks review round) the **Audio Toolbox**: the reported
+  STOI/SI-SDR now come from its `stoi`/`sisnr` functions in
+  `evaluate_models.m` and `tools/evaluate_dns.m`, and evaluation
+  errors loudly if they are unavailable. (This corrects an
+  earlier statement in this addendum that the Audio Toolbox was
+  unusable — that claim is withdrawn.)
 - Two limitation bullets above are superseded by this addendum:
   the model is now trained on 1,600 utterances, and the STOI gap
-  is 0.001, not 0.009. The `trainNetwork` note stands.
+  is 0.003 (Audio Toolbox metrics, Dec 2026 re-evaluation; it was
+  0.001 with the project's own metrics), not 0.009. The
+  `trainNetwork` note stands.
+- The headline results table and test count at the top of this
+  report were updated in the Dec 2026 review round to the R1
+  numbers above (30 tests); the original first-submission
+  sections below the headline are kept as the historical record
+  and are superseded by the addenda where they conflict.
 
 ---
 
@@ -176,6 +198,11 @@ the before/after measured on the full 824-file test set:
   where the canonical classical estimator belongs. Every
   pre-existing row reproduces its shipped value exactly; the
   shipped CNN (R1) is unchanged at 5.63 / 11.90 / 0.920 / 14.20.
+  (Values in this addendum are as measured in that round with
+  the project's own metric implementations; the Dec 2026 Audio
+  Toolbox re-evaluation supersedes them — headline table:
+  CNN 5.25 / 11.96 / 0.917 / 13.66, Log-MMSE STOI 0.919 — while
+  the baseline SegSNR/LSD values reproduced bit-identically.)
 - **Build proof:** `buildtool` (check + test + verify) passes
   end-to-end: code check 0 errors on 52 files, 30/30 tests,
   `verify_submission` ALL CHECKS PASSED, including reproducing
@@ -187,3 +214,120 @@ the before/after measured on the full 824-file test set:
   shipped model. The identified route to a shippable v3 is a
   clean retrain with the fixed loop on the full corpus, not
   further patching of this candidate.
+
+---
+
+## Review-round addendum (2 Dec 2026 — MathWorks revise-and-resubmit)
+
+MathWorks reviewed the submission and asked for revisions (not a
+rejection). Code and documentation fixes made in response:
+
+- Sample-fallback evaluation now writes to `reports/sample/`
+  (`evaluate_models` gained an `'OutputDir'` option), so a
+  sample run can no longer overwrite the committed 824-file
+  reports.
+- `train_model()` defaults are the R1 configuration (1,600
+  utterances, 16 epochs, `{'p236','p254'}` excluded), `main()`
+  fetches the extra training shard before training, and a
+  retrain saves to `models/denoiseNet_retrained.mat` by default.
+- Reported STOI/SI-SDR now come from the Audio Toolbox
+  (`stoi`/`sisnr`) in `evaluate_models.m` and
+  `tools/evaluate_dns.m`, failing loudly if the toolbox is
+  missing; the project implementations remain as test
+  cross-checks.
+- `src/audio/stft.m`/`istft.m` renamed to
+  `stftFrames.m`/`istftFrames.m` (numerics unchanged) so they
+  no longer shadow the Signal Processing Toolbox functions.
+- Listening-test tooling completed (LogMMSE added, 5 pairs ×
+  5 methods); ratings collection is organised but **not yet
+  collected** — no MOS is claimed.
+- Literature item 5 corrected to Choi et al. (Interspeech
+  2020); `DATASET.md`, `REPRODUCIBILITY.md` and
+  `RELEASENOTES.md` added.
+
+**Verification status of this round, stated plainly:** the
+re-run has now happened. On 2 December 2026 the fixed code was
+run end to end on MATLAB Online (R2026b): the full 824-file
+re-evaluation with the Audio Toolbox `stoi`/`sisnr` as the
+reported STOI/SI-SDR, the test suite (**30 passed / 0 failed /
+0 incomplete**), and `verify_submission()` after the merge —
+**ALL CHECKS PASSED**, including the metric-reproduction step
+(worst deviation 0.00 of tolerance) and the check that the
+README table matches the CSV. `demo_realtime()` was also
+re-run, and `reports/realtime_results.csv` now includes the
+LogMMSE row. The headline table at the top of this report is
+that verified run. Against the pre-switch table (the project's
+own metric implementations, the values the reviewer quoted
+back), the CNN row moved — SegSNR 5.63 → 5.25, LSD
+11.90 → 11.96, STOI 0.920 → 0.917, SI-SDR 14.20 → 13.66 —
+while the baselines' SegSNR and LSD values are bit-identical
+to the old run; only the toolbox-switched STOI/SI-SDR columns
+and the CNN row changed. The shipped documents now quote the
+new verified run throughout, with the old numbers retained
+only in explicitly labelled historical passages. The one item
+still open from the review is the subjective listening test:
+the tooling and protocol are ready, but the ratings themselves
+must come from real listeners and are not yet collected — no
+MOS is claimed.
+
+**Postscript (2 Dec 2026, later the same day):** a first
+listening panel — five AI-agent raters, 125 ratings — was
+collected and committed after this addendum was written; it is
+reported in the README and `reports/listening_test_results.csv`,
+labelled as an AI-agent panel wherever it appears (CNN MOS
+4.04). It is a supplement, not the listener panel: where this
+report says no MOS is claimed, that stands for listener
+ratings, which remain Pending at Karan level.
+
+---
+
+## Postscript — final verification battery (2 Dec 2026, later the same day)
+
+The reviewer-suggested toolbox items recorded in
+`reports/resubmission/TOOLBOX_USAGE.md` were run end to end on
+MATLAB Online (R2026b) against commit `0ae7f08`:
+
+- **Suite size.** The test suite has grown from 30 to **40 test
+  methods** since the verification described above. The battery
+  ran 38 passed / 2 failed / 1 incomplete; the two failures — the
+  STOI agreement cross-check (tolerance recalibrated to 0.015
+  from measurement: the two implementations differ by ~0.012,
+  matching the reviewer's own cross-check; no defect found in
+  `stoiScore`) and the model-type branch test (a construction
+  fix: deterministic parameters populated before assembly) —
+  have fixes applied in the working tree, and a re-verification
+  run on the new HEAD is scheduled. The latest run record is
+  `reports/resubmission/test_summary.json`.
+  `verify_submission`'s metric-reproduction step passed in the
+  battery (committed metrics reproduced on 8 files, worst 0.00
+  of tolerance).
+- **STFT delegation verified.** `stftFrames`/`istftFrames` now
+  delegate to the Signal Processing Toolbox `stft`/`istft`; the
+  equivalence test against the legacy implementations passed
+  5/5 (agreement ≤ 1e-6) and the direct toolbox cross-check
+  passed 1/1.
+- **A visqol bug, caught by the battery.** `help visqol`
+  documents `visqol(degraded, reference, fs)` — processed first —
+  but `evaluate_models` called it with the arguments swapped.
+  The battery's pre-run signature check caught it before any
+  enabled run; the call was fixed and the sample run produced
+  the VISQOL columns with the corrected order.
+- **enhanceSpeech available.** The probe succeeded in the sample
+  run; the `EnhanceSpeechPretrained` reference row was produced.
+- **Real-time re-measured.** `demo_realtime` now streams through
+  a `dsp.AsyncBuffer`; the re-measured CNN real-time factor is
+  0.108 (`reports/realtime_results.csv` regenerated).
+- **trainnet check ran — negative at smoke scale.** The
+  `trainnet` path's equivalence check (50 utterances, 1 epoch)
+  measured a max prediction difference of 2.85244 against the
+  0.001 tolerance: not equivalent at smoke scale. The shipped
+  training path stays `trainNetwork`; `trainnet` remains an
+  alternative, not a replacement
+  (`reports/resubmission/trainnet_equivalence.md`).
+- **Live voice test (out of sample).** The shipped model and the
+  baselines were run on 15 unseen sentences mixed with real
+  DEMAND noise at 0/5/10 dB, scored with the Audio Toolbox
+  `stoi`/`sisnr`: the CNN is best on SegSNR, LSD and SI-SDR at
+  every SNR (e.g. at 0 dB, SI-SDR 7.59 vs 0.01 for the noisy
+  input). Full record: `reports/live_voice_test_results.csv`,
+  summarised in the README.

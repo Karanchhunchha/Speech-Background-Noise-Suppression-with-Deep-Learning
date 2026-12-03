@@ -13,8 +13,8 @@ classdef test_STFT < matlab.unittest.TestCase
         function testRoundTripHop256(testCase)
             rng(7);
             x = randn(16000, 1);
-            S = stft(x, 512, 256);
-            y = istft(S, 512, 256, numel(x));
+            S = stftFrames(x, 512, 256);
+            y = istftFrames(S, 512, 256, numel(x));
             testCase.verifyEqual(numel(y), numel(x));
             testCase.verifyLessThan(max(abs(y - x)), 1e-10);
         end
@@ -22,8 +22,8 @@ classdef test_STFT < matlab.unittest.TestCase
         function testRoundTripHop128(testCase)
             rng(8);
             x = randn(12345, 1);
-            S = stft(x, 512, 128);
-            y = istft(S, 512, 128, numel(x));
+            S = stftFrames(x, 512, 128);
+            y = istftFrames(S, 512, 128, numel(x));
             testCase.verifyLessThan(max(abs(y - x)), 1e-10);
         end
 

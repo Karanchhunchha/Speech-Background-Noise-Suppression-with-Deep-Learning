@@ -26,8 +26,13 @@ reviewer-facing self-check is `verify_submission()` (one command).
 
 - [x] STOI implementation cross-checked against the reference
       (`pystoi`, agreement within 0.0005)
-- [x] STFT cross-checked against Signal Processing Toolbox `stft`
-      (`tests/test_ToolboxCrossCheck.m`, runs when the toolbox exists)
+- [x] STFT/ISTFT (`stftFrames`/`istftFrames`, renamed so they no
+      longer shadow the toolbox functions) delegate to Signal
+      Processing Toolbox `stft`/`istft`; equivalence to the legacy
+      implementations verified to ≤ 1e-6
+      (`tests/testToolboxEquivalence.m`, 5/5 in the final battery,
+      2 Dec 2026) and cross-checked against toolbox `stft`
+      (`tests/test_ToolboxCrossCheck.m`)
 - [x] Published metrics reproduce from the shipped model
       (`verify_submission` step 3, 8-file check within tolerance)
 - [x] Weaknesses stated, not hidden: CNN STOI vs the noisy input, the
@@ -39,8 +44,11 @@ reviewer-facing self-check is `verify_submission()` (one command).
       (the maintenance automation lacks the `workflows` permission) —
       until then the README test badge is static, by design
 - [ ] GitHub repository topics + social preview image
-- [ ] Publish the v1.0.0 release from `RELEASE_NOTES.md`
-- [ ] Collect listening-test ratings (`tools/make_listening_test.m`),
-      then run `tools/analyze_listening_test.m`
+- [ ] Publish the v1.0.0 release from `RELEASENOTES.md`
+- [ ] Collect listener-panel listening ratings
+      (`tools/make_listening_test.m`), then run
+      `tools/analyze_listening_test.m` — an AI-agent panel was
+      collected and committed on 2 Dec 2026 as a labelled
+      supplement; the listener panel itself is still outstanding
 - [ ] Hub submission form (registration confirmed 2026-11-27;
       solution deadline 27 March 2027)

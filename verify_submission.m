@@ -54,6 +54,7 @@ function ok = verify_submission()
         committed = readtable(perFileCsv);
         before = snapshotReports(rootDir);
         cleanup = onCleanup(@() restoreReports(rootDir, before));
+        try
         evaluate_models('MaxFiles', 8);
         fresh = readtable(perFileCsv);
         methodNames = {'Noisy', 'SpectralSubtraction', 'Wiener', 'LogMMSE', 'CNN'};
@@ -76,6 +77,13 @@ function ok = verify_submission()
             fprintf('PASS  committed metrics reproduced on 8 files (worst %.2f of tolerance)\n', worst);
         else
             fprintf('FAIL  committed metrics NOT reproduced (worst %.2f of tolerance)\n', worst);
+            failures = failures + 1;
+        end
+        catch ME
+            % evaluate_models errors loudly when the Audio Toolbox
+            % is missing (by design); report that as a FAIL here
+            % instead of crashing the whole self-check.
+            fprintf('FAIL  metric reproduction errored: %s\n', ME.message);
             failures = failures + 1;
         end
         clear cleanup;

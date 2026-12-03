@@ -14,7 +14,7 @@ function enhanced = spectralSubtraction(noisy, fs)
     end
     winLen = 512;
     hop = 256;
-    S = stft(noisy, winLen, hop);
+    S = stftFrames(noisy, winLen, hop);
     mag = abs(S);
     phase = angle(S);
     noiseMag = noiseEstimate(mag);
@@ -23,5 +23,5 @@ function enhanced = spectralSubtraction(noisy, fs)
     powerEst = mag .^ 2 - alpha * (noiseMag .^ 2);
     floorPower = beta * (mag .^ 2);
     powerEst = max(powerEst, floorPower);
-    enhanced = istft(sqrt(powerEst) .* exp(1i * phase), winLen, hop, numel(noisy));
+    enhanced = istftFrames(sqrt(powerEst) .* exp(1i * phase), winLen, hop, numel(noisy));
 end

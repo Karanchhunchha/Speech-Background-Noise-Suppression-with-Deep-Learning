@@ -1,20 +1,25 @@
 classdef test_ToolboxCrossCheck < matlab.unittest.TestCase
-%TEST_TOOLBOXCROSSCHECK Hand-written DSP vs the Signal Processing Toolbox.
-%   The project's STFT/ISTFT are hand-written so the pipeline needs no
-%   toolbox beyond Deep Learning. When the Signal Processing Toolbox
-%   is present, these tests cross-check the hand-written STFT against
-%   the toolbox's own stft() under matched settings (periodic Hann
-%   window, same length/hop, centred, one-sided). When the toolbox is
-%   absent the tests are marked Incomplete — never silently passed.
+%TEST_TOOLBOXCROSSCHECK Wrapper STFT vs a direct Signal Processing Toolbox call.
+%   Since the Dec 2026 Section 6 adoption, stftFrames DELEGATES to the
+%   toolbox stft() (it was hand-written before that; the rename from
+%   stft/istft to stftFrames/istftFrames in the same month stopped the
+%   project shadowing the toolbox functions). This test therefore no
+%   longer compares two independent transforms: it verifies that the
+%   wrapper's framing/scaling adaptation (own zero-padding outside
+%   the call, 'Centered', false, one-sided slice) reproduces a direct
+%   toolbox call under matched settings. Equivalence with the LEGACY
+%   hand-written algorithm is asserted separately in
+%   testToolboxEquivalence. When the toolbox is absent the tests are
+%   marked Incomplete — never silently passed.
 
     methods (Test)
         function stftMatchesToolbox(testCase)
             toolboxStft = findToolboxStft(testCase);
             rng(7);
             x = randn(16000, 1);
-            ours = stft(x, 512, 256);
+            ours = stftFrames(x, 512, 256);
             % Compare transform MATH, not padding conventions: our
-            % stft centres the first frame by zero-padding winLen/2
+            % stftFrames centres the first frame by zero-padding winLen/2
             % on both sides. The toolbox's own 'Centered' mode pads
             % differently (a first comparison on the raw signal
             % disagreed by >1.5x purely from frame alignment), so
@@ -33,12 +38,14 @@ classdef test_ToolboxCrossCheck < matlab.unittest.TestCase
             if size(theirs, 1) == 512
                 theirs = theirs(1:257, :);
             end
+            testCase.verifyEqual(size(theirs, 2), size(ours, 2), ...
+                'Wrapper and toolbox produced different frame counts.');
             nFrames = min(size(ours, 2), size(theirs, 2));
             testCase.verifyEqual(size(theirs, 1), size(ours, 1));
             diff = max(abs(ours(:, 1:nFrames) - theirs(:, 1:nFrames)), [], 'all');
             scale = max(abs(ours), [], 'all');
             testCase.verifyLessThan(diff / scale, 1e-6, ...
-                'Hand-written STFT disagrees with the Signal Processing Toolbox stft.');
+                'stftFrames disagrees with the Signal Processing Toolbox stft.');
         end
     end
 end
@@ -64,10 +71,10 @@ function fh = findToolboxStft(testCase)
 end
 
 function S = toolboxStftImpl(file, varargin)
-%TOOLBOXSTFTIMPL Invoke the toolbox stft file shadowing our own stft.
+%TOOLBOXSTFTIMPL Invoke the toolbox stft file (distinct from stftFrames).
     currentDir = pwd;
     cleanup = onCleanup(@() cd(currentDir));
     cd(fileparts(file));
-    S = stft(varargin{:});
+    S = stft(varargin{:});  % toolbox stft: cd'd into the Signal Processing Toolbox folder above, so this resolves to the toolbox function, NOT the project-local stftFrames
     clear cleanup;
 end

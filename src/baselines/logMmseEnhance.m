@@ -26,7 +26,7 @@ function enhanced = logMmseEnhance(noisy, fs)
     end
     winLen = 512;
     hop = 256;
-    S = stft(noisy, winLen, hop);
+    S = stftFrames(noisy, winLen, hop);
     mag = abs(S);
     phase = angle(S);
     noisePower = noiseEstimate(mag) .^ 2;
@@ -51,5 +51,5 @@ function enhanced = logMmseEnhance(noisy, fs)
         gain(:, m) = min(g, 1);
         posteriorPrev = posterior;
     end
-    enhanced = istft((gain .* mag) .* exp(1i * phase), winLen, hop, numel(noisy));
+    enhanced = istftFrames((gain .* mag) .* exp(1i * phase), winLen, hop, numel(noisy));
 end

@@ -28,6 +28,10 @@ function main(varargin)
 
     if p.Results.Full || stage == "train"
         download_data();
+        % The shipped R1 model was trained with the extra training
+        % shard (speakers beyond the default 800 pairs), so fetch it
+        % before training (MathWorks review, Dec 2026).
+        download_data('ExtraTrainShards', 1);
         train_model();
         if stage == "train"
             return;

@@ -12,6 +12,10 @@ results/*
 models/*
 !models/denoiseNet.mat
 
+# Sample-run outputs (evaluate_models sample fallback writes here
+# via its 'OutputDir' default; canonical reports are never touched)
+reports/sample/
+
 # Chunked-evaluation intermediates (canonical outputs are
 # metrics_summary.csv, metrics_per_file.csv and EVALUATION.md)
 reports/metrics_part*.csv
@@ -35,3 +39,8 @@ reports/enhanced_subset/
 *.asv
 slprj/
 sccprj/
+# Exception: the listening-test protocol README under reports/ IS
+# committed (the generated working set above stays local)
+!reports/listening_test/
+reports/listening_test/*
+!reports/listening_test/README.md
