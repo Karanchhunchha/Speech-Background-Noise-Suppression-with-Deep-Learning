@@ -153,8 +153,12 @@ CNN 5.63 / 11.90 / 0.919 / 14.20, regenerated 12 Dec 2026 with the committed R1 
   from its clean reference); a PESQ route exists offline
   (`tools/python_metrics.py`) — PESQ numbers are reported only
   where that script has actually run, with their N. It has run:
-  on an 8-file subset the shipped CNN scores PESQ-WB 2.334 vs
-  2.114 noisy / 2.185 spectral subtraction / 2.247 Wiener
+  re-run 12 Dec 2026 with the committed R1 model on the
+  committed 8-file sample subset (p232_001, 105, 213, 317,
+  p257_009, 110, 211, 311 — a different subset from the earlier
+  p232_001–010 one), the shipped CNN scores PESQ-WB 2.298 vs
+  2.180 noisy / 2.213 spectral subtraction / 2.229 Wiener /
+  2.225 LogMMSE, N = 8 each
   (`reports/pesq_subset.md`, `reports/pesq_results.csv`).
 - **Verification grew up:** test suite 25 → 26, adding a
   cross-check of the hand-written STFT against the Signal
@@ -372,6 +376,8 @@ MATLAB Online R2026b: `main()` finished end to end, suite
 trainnet default, dsp.STFT streaming, resample swap. Live-voice
 and DNS were re-run 12 Dec 2026 with the committed R1 model
 (README tables updated; audio not committed, so regeneration
-needs those sets restored locally); only the PESQ subset
-re-run is still pending, marked as such in the README; no
+needs those sets restored locally). The PESQ subset was
+re-run 12 Dec 2026 with the committed R1 model on the
+committed 8-file sample subset (CNN PESQ-WB 2.298, N = 8;
+different subset from the earlier p232_001–010 one); no
 results fabricated.

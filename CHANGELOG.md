@@ -33,7 +33,12 @@ match the shipped model. DNS (150 pairs,
 (12.39 dB) and SI-SDR (11.09 dB), Wiener leading on SegSNR
 (8.13 vs 7.89 dB). Their audio sets are not committed, so
 regenerating needs them restored locally. PESQ subset re-run
-still pending. `required_products.txt` now
+12 Dec 2026 with the committed R1 model on the committed
+8-file sample subset (p232_001, 105, 213, 317, p257_009, 110,
+211, 311 — different from the earlier p232_001–010 subset),
+offline Python PESQ-WB: Noisy 2.180, SpectralSubtraction
+2.213, Wiener 2.229, LogMMSE 2.225, CNN 2.298 (N = 8 each;
+`reports/pesq_results.csv`). `required_products.txt` now
 lists Signal Processing and DSP System Toolbox too.
 `stoiScore`/`sisdrDb` labelled reference-only. Listening ratings
 were collected 3 Dec 2026 (supersedes the "pending" notes in the

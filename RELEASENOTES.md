@@ -30,7 +30,11 @@
   (8.13 vs 7.89 dB). Tables in README;
   `reports/live_voice_test_results.csv`,
   `reports/dns_metrics_summary.csv`. PESQ subset re-run
-  still pending.
+  12 Dec 2026 with the committed R1 model on the committed
+  8-file sample subset (different from the earlier
+  p232_001–010 subset), offline Python PESQ-WB: Noisy 2.180,
+  SpectralSubtraction 2.213, Wiener 2.229, LogMMSE 2.225,
+  CNN 2.298 (N = 8 each; `reports/pesq_results.csv`).
 - Five evaluated methods: Noisy, SpectralSubtraction, Wiener,
   LogMMSE, CNN.
 - Test suite: the suite stood at 30 tests for the pre-Section-6

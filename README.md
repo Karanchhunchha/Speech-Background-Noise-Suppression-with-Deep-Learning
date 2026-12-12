@@ -243,11 +243,12 @@ cross-corpus bullet under Evaluation.
   MATLAB environment does not have, so PESQ is computed offline by
   `tools/python_metrics.py` on exported clips, with its sample size
   stated wherever it is reported. Measured on an 8-file subset
-  (PESQ-WB): Noisy 2.11, SpectralSubtraction 2.19, Wiener 2.25,
-  **CNN 2.33** — per-file scores in `reports/pesq_results.csv`.
-  **Re-run pending (12 Dec 2026):** PESQ subset pending
-  confirmation with the committed R1 model (offline Python
-  step, exported clips not committed).
+  (PESQ-WB, re-run 12 Dec 2026 with the committed R1 model on
+  the committed 8-file sample subset — p232_001, 105, 213, 317,
+  p257_009, 110, 211, 311; this subset differs from the earlier
+  p232_001–010 subset): Noisy 2.180, SpectralSubtraction 2.213,
+  Wiener 2.229, LogMMSE 2.225, **CNN 2.298** (N = 8 each) —
+  per-file scores in `reports/pesq_results.csv`.
 - **Listening** — see the subjective listening test subsection
   below.
 - **Cross-corpus check** — the shipped model, unchanged, was also
@@ -499,8 +500,9 @@ comes from the R1 file above.
 - **Which results can't be regenerated from a fresh clone?**
   Live-voice and DNS tables were re-run 12 Dec 2026 with the
   committed R1 model, but their audio is not committed, so
-  regenerating them needs those sets restored locally; the
-  PESQ subset is still marked re-run pending. Everything else
+  regenerating them needs those sets restored locally. The
+  PESQ subset was also re-run 12 Dec 2026 with the committed
+  R1 model on the committed 8-file sample subset. Everything else
   regenerates from committed code + `download_data()`.
 
 ## Limitations, stated plainly
