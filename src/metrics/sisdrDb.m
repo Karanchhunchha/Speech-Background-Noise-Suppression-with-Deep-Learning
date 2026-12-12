@@ -1,4 +1,6 @@
 function value = sisdrDb(reference, estimate)
+% REFERENCE IMPLEMENTATION ONLY: reported STOI/SI-SDR use Audio
+% Toolbox stoi/sisnr. Kept for cross-check tests (12 Dec 2026 review).
 %SISDRDB Scale-invariant signal-to-distortion ratio, in dB.
 %   value = SISDRDB(reference, estimate) returns the scale-invariant
 %   SDR (Le Roux et al., 2019) of ESTIMATE against the clean

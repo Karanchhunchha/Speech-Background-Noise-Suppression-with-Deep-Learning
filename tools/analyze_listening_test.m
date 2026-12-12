@@ -23,8 +23,22 @@ function results = analyze_listening_test(varargin)
         error('analyze_listening_test:MissingFiles', ...
             'Run make_listening_test() first (missing sheet or key in %s).', testDir);
     end
-    sheet = readtable(sheetFile);
-    key = readtable(keyFile);
+    % Explicit import options: a blank rating sheet (every Listener
+    % and Rating_1_to_5 field empty) makes readtable's delimiter
+    % auto-detection collapse the trailing empty fields, returning
+    % variables {'clip','x01_wav__'} and no Rating_1_to_5 column
+    % (fresh-clone main() failure, MathWorks re-review 12 Dec 2026).
+    % Pinning the delimiter, variable names and types makes blank
+    % and filled sheets import identically.
+    sheetOpts = detectImportOptions(sheetFile, 'Delimiter', ',');
+    sheetOpts.VariableNamingRule = 'preserve';
+    sheetOpts = setvartype(sheetOpts, ...
+        {'Clip', 'Listener'}, 'char');
+    sheetOpts = setvartype(sheetOpts, 'Rating_1_to_5', 'double');
+    sheet = readtable(sheetFile, sheetOpts);
+    keyOpts = detectImportOptions(keyFile, 'Delimiter', ',');
+    keyOpts.VariableNamingRule = 'preserve';
+    key = readtable(keyFile, keyOpts);
     rated = sheet(~isnan(sheet.Rating_1_to_5), :);
     if isempty(rated)
         fprintf('No ratings collected yet — the results table is empty by design.\n');

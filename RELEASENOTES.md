@@ -9,12 +9,12 @@
   floor 0.10 / exponent 0.7, chosen on speaker-disjoint
   validation (see `reports/ablation.md`).
 - **Full 824-file VoiceBank-DEMAND test set** (speakers never seen
-  in training): CNN SegSNR 5.25 dB, LSD 11.96 dB, STOI 0.917,
-  SI-SDR 13.66 dB — best of the five methods on SegSNR, LSD and
-  SI-SDR; STOI 0.003 below the noisy input (0.920).
-  (Dec 2026 re-evaluation with the Audio Toolbox `stoi`/`sisnr`;
-  the pre-switch values with the project's own metrics were
-  5.63 / 11.90 / 0.920 / 14.20.)
+  in training): CNN SegSNR 5.63 dB, LSD 11.90 dB, STOI 0.919,
+  SI-SDR 14.20 dB — best of the five methods on SegSNR, LSD and
+  SI-SDR; STOI 0.001 below the noisy input (0.920).
+  (Regenerated 12 Dec 2026 in MATLAB Online with the committed
+  R1 model, hash c35c5343…010 verified, Audio Toolbox
+  `stoi`/`sisnr`: 5.6349 / 11.905 / 0.91894 / 14.203.)
   Full table: `reports/metrics_summary.csv`.
 - Five evaluated methods: Noisy, SpectralSubtraction, Wiener,
   LogMMSE, CNN.
@@ -64,7 +64,9 @@
   (metric reproduction worst deviation 0.00 of tolerance; the
   README table matches the CSV); `demo_realtime()` re-run —
   `reports/realtime_results.csv` now includes the LogMMSE row.
-  Against the pre-switch table the CNN row moved (SegSNR
+  **Correction (12 Dec 2026 re-review):** the CNN-row change described below was NOT caused by the metric switch. The re-evaluation that produced 5.25 / 11.96 / 0.917 / 13.66 ran with the older v1 model (SHA-256 7ae5037a…), not the shipped R1 model (c35c5343b22ca04e079b0547513cf06bf6e80b64321ffc16c760f6e9e41db010). SegSNR and LSD did not change method. All CNN results were regenerated 12 Dec 2026 with the committed R1 model: SegSNR 5.6349 / LSD 11.905 / STOI 0.91894 / SI-SDR 14.203 on the 824-file set, matching the reviewer's measurement.
+
+Against the pre-switch table the CNN row moved (SegSNR
   5.63 → 5.25, STOI 0.920 → 0.917, SI-SDR 14.20 → 13.66) while
   the baselines' SegSNR/LSD reproduced bit-identically.
 
@@ -115,6 +117,14 @@ HEAD scheduled. The item-by-item record is in
 - `resampleFFT` was deliberately NOT replaced by `resample`
   (exact DFT-domain resampler; see
   `reports/resubmission/BLOCKERS.md`, item B6).
+- `dsp.STFT`/`dsp.ISTFT` streaming (reviewer suggestion, 12 Dec
+  2026) was deliberately NOT adopted in this revision:
+  `demo_realtime` keeps the verified `dsp.AsyncBuffer` loop with
+  the toolbox `stft`/`istft` wrappers, whose latency/RTF numbers
+  are the measured ones reported here. Swapping the streaming
+  objects changes frame state handling and would invalidate those
+  measurements until re-benchmarked; it is recorded as a
+  post-acceptance improvement, not an omission.
 
 ## Earlier
 

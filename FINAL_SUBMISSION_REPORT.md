@@ -16,12 +16,13 @@ Audio Toolbox `stoi`/`sisnr` — see the review-round addendum)
 | Dataset of noisy/clean speech | VoiceBank-DEMAND (CC BY 4.0), the standard academic benchmark for this task — used instead of the full Microsoft DNS corpus (hundreds of GB); the deviation and its reason are stated in the README. `download_data()` fetches and extracts 824 test pairs + 800 training pairs |
 | Deep learning network for noise suppression | Compact fully-convolutional CNN (~24k parameters) estimating an ideal ratio mask from a log-magnitude spectrogram, Deep Learning Toolbox, noisy-phase resynthesis |
 | Validation, objective | Segmental SNR, log-spectral distance and STOI over the full 824-file standard test set (speakers p232/p257, unseen in training), against three classical baselines (spectral subtraction, Wiener, Log-MMSE) |
-| Validation, subjective | Blinded listening test prepared per the brief's step 5: `tools/make_listening_test.m` builds a 5-pair × 5-method set (Noisy / SpectralSubtraction / Wiener / LogMMSE / CNN, 25 blinded clips) with `rating_sheet.csv` + private `answer_key.csv`; protocol in `reports/listening_test/README.md`. Ratings are collected from real listeners and reported only once collected — no scores are claimed yet. `demo_denoise()` additionally writes before/after .wav files and spectrogram figures for the committed samples |
+| Validation, subjective | Blinded listening test prepared per the brief's step 5: `tools/make_listening_test.m` builds a 5-pair × 5-method set (Noisy / SpectralSubtraction / Wiener / LogMMSE / CNN, 25 blinded clips) with `rating_sheet.csv` + private `answer_key.csv`; protocol in `reports/listening_test/README.md`. Ratings were collected from 10 real listeners (250 ratings, 3 Dec 2026; `reports/listening_test/rating_sheet_filled.csv` + `answer_key.csv` + `listeners.md`); pooled MOS LogMMSE 3.88, Noisy 3.80, SpectralSubtraction 3.76, CNN 3.56, Wiener 3.50 — the CNN is not top subjectively. `demo_denoise()` additionally writes before/after .wav files and spectrogram figures for the committed samples |
 | Single main entry point (hub repository guidelines) | `main()` runs the whole system end to end — tests, demo, evaluation — with `main('Full', true)` adding corpus download and training |
 
 ## Verified results (full 824-file test set, shipped model R1)
 
 Source: `reports/metrics_summary.csv` (824 files).
+Regenerated 12 Dec 2026 in MATLAB Online (R2026b) with the committed R1 model (SHA-256 c35c5343…010, hash verified before the run); CNN SegSNR 5.6349, LSD 11.905, STOI 0.91894, SI-SDR 14.203.
 
 | Method | Segmental SNR (dB) | LSD (dB) | STOI | SI-SDR (dB) |
 |---|---|---|---|---|
@@ -29,14 +30,14 @@ Source: `reports/metrics_summary.csv` (824 files).
 | Spectral subtraction (Boll) | 2.08 | 13.60 | 0.921 | 8.87 |
 | Wiener, decision-directed | 2.99 | 12.71 | 0.918 | 9.62 |
 | Log-MMSE (Ephraim–Malah) | 2.82 | 12.72 | 0.919 | 9.52 |
-| **CNN (shipped model R1)** | **5.25** | **11.96** | **0.917** | **13.66** |
+| **CNN (shipped model R1)** | **5.63** | **11.90** | **0.919** | **14.20** |
 
-- CNN vs noisy input: **+3.73 dB** segmental SNR, **−2.54 dB** LSD,
-  **+5.21 dB** SI-SDR.
-- CNN vs strongest classical baseline (Wiener): +2.25 dB segmental
-  SNR, −0.75 dB LSD, +4.04 dB SI-SDR.
-- STOI of the CNN output (0.917) is 0.003 **below** the noisy input
-  (0.920) — a gap of 0.003, reported not hidden. (An earlier model
+- CNN vs noisy input: **+4.12 dB** segmental SNR, **−2.59 dB** LSD,
+  **+5.76 dB** SI-SDR.
+- CNN vs strongest classical baseline (Wiener): +2.64 dB segmental
+  SNR, −0.80 dB LSD, +4.59 dB SI-SDR.
+- STOI of the CNN output (0.919) is 0.001 **below** the noisy input
+  (0.920) — a gap of 0.001, reported not hidden. (An earlier model
   had a 0.009 gap; model selection for R1 was driven by closing
   exactly this gap — see the addenda below and
   `reports/ablation.md`.)
@@ -134,7 +135,7 @@ the before/after measured on the full 824-file test set:
 project's own metric implementations — the pre-switch,
 hand-written-metric result. It is superseded by the Dec 2026
 Audio Toolbox re-evaluation in the headline table above:
-CNN 5.25 / 11.96 / 0.917 / 13.66.)
+CNN 5.63 / 11.90 / 0.919 / 14.20, regenerated 12 Dec 2026 with the committed R1 model.)
 
 - **Model selection is now evidence-based.** R1 was trained with
   two speakers held out and beat v2 on every configuration and
@@ -167,8 +168,10 @@ CNN 5.25 / 11.96 / 0.917 / 13.66.)
   ≈ 0.07), with its ≈ 1.02 s segment look-ahead disclosed
   (`demo_realtime.m`, `reports/realtime_results.csv`).
 - **Required products:** `reports/required_products.txt` —
-  MATLAB + Deep Learning Toolbox, plus (from the Dec 2026
-  MathWorks review round) the **Audio Toolbox**: the reported
+  MATLAB, Deep Learning Toolbox, Audio Toolbox, Signal
+  Processing Toolbox and DSP System Toolbox (the last two added
+  12 Dec 2026 per the re-review; the code uses `stft`/`istft`/`hann`
+  and `dsp.AsyncBuffer`). Audio Toolbox detail: the reported
   STOI/SI-SDR now come from its `stoi`/`sisnr` functions in
   `evaluate_models.m` and `tools/evaluate_dns.m`, and evaluation
   errors loudly if they are unavailable. (This corrects an
@@ -201,7 +204,7 @@ CNN 5.25 / 11.96 / 0.917 / 13.66.)
   (Values in this addendum are as measured in that round with
   the project's own metric implementations; the Dec 2026 Audio
   Toolbox re-evaluation supersedes them — headline table:
-  CNN 5.25 / 11.96 / 0.917 / 13.66, Log-MMSE STOI 0.919 — while
+  CNN 5.63 / 11.90 / 0.919 / 14.20 after the 12 Dec 2026 R1 regeneration, Log-MMSE STOI 0.919 — while
   the baseline SegSNR/LSD values reproduced bit-identically.)
 - **Build proof:** `buildtool` (check + test + verify) passes
   end-to-end: code check 0 errors on 52 files, 30/30 tests,
@@ -256,7 +259,9 @@ reported STOI/SI-SDR, the test suite (**30 passed / 0 failed /
 README table matches the CSV. `demo_realtime()` was also
 re-run, and `reports/realtime_results.csv` now includes the
 LogMMSE row. The headline table at the top of this report is
-that verified run. Against the pre-switch table (the project's
+that verified run. **Correction (12 Dec 2026 re-review):** the CNN-row change described below was NOT caused by the metric switch. The re-evaluation that produced 5.25 / 11.96 / 0.917 / 13.66 ran with the older v1 model (SHA-256 7ae5037a…), not the shipped R1 model (c35c5343b22ca04e079b0547513cf06bf6e80b64321ffc16c760f6e9e41db010). SegSNR and LSD did not change method. All CNN results were regenerated 12 Dec 2026 with the committed R1 model in MATLAB Online: SegSNR 5.6349 / LSD 11.905 / STOI 0.91894 / SI-SDR 14.203 on the 824-file set, matching the reviewer's measurement (5.64 / 11.90 / 0.919 / 14.20).
+
+Against the pre-switch table (the project's
 own metric implementations, the values the reviewer quoted
 back), the CNN row moved — SegSNR 5.63 → 5.25, LSD
 11.90 → 11.96, STOI 0.920 → 0.917, SI-SDR 14.20 → 13.66 —
@@ -267,15 +272,17 @@ new verified run throughout, with the old numbers retained
 only in explicitly labelled historical passages. The one item
 still open from the review is the subjective listening test:
 the tooling and protocol are ready, but the ratings themselves
-must come from real listeners and are not yet collected — no
-MOS is claimed.
+were collected from 10 listeners (250 ratings); pooled MOS:
+LogMMSE 3.88, Noisy 3.80, SpectralSubtraction 3.76, CNN 3.56,
+Wiener 3.50 — the CNN is not top subjectively, as reported in
+the README.
 
 **Postscript (2 Dec 2026, later the same day; corrected
 3 Dec 2026):** an AI-agent panel was briefly collected and
 reported after this addendum was written; those results were
 removed on 3 Dec 2026, because a subjective evaluation must
-come from listeners. Where this report says no MOS is claimed,
-that stands: listener ratings remain Pending at Karan level.
+come from listeners. Real listener ratings were subsequently
+collected: 10 listeners, 250 ratings, matching the README.
 
 ---
 

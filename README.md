@@ -20,6 +20,8 @@ for SegSNR, STOI and SI-SDR; lower is better for LSD. This table is
 generated from `reports/metrics_summary.csv` by
 `tools/update_readme_results.m` — it is never typed by hand.
 
+
+
 <!-- RESULTS:BEGIN -->
 | Method | SegSNR (dB) | LSD (dB) | STOI | SI-SDR (dB) |
 |---|---|---|---|---|
@@ -27,7 +29,8 @@ generated from `reports/metrics_summary.csv` by
 | SpectralSubtraction | 2.08 | 13.60 | 0.921 | 8.87 |
 | Wiener | 2.99 | 12.71 | 0.918 | 9.62 |
 | LogMMSE | 2.82 | 12.72 | 0.919 | 9.52 |
-| CNN | 5.25 | 11.96 | 0.917 | 13.66 |
+| CNN | 5.63 | 11.90 | 0.919 | 14.20 |
+| EnhanceSpeechPretrained | 0.87 | 10.24 | 0.928 | 5.50 |
 <!-- RESULTS:END -->
 
 ![Results chart](reports/results_chart.png)
@@ -36,8 +39,8 @@ generated from `reports/metrics_summary.csv` by
 five methods, including LogMMSE, are in the chart.
 Full report: `reports/EVALUATION.md`. Per-SNR breakdown:
 `reports/metrics_by_snr.csv`. The CNN improves segmental SNR by
-**+3.73 dB** over the noisy input and SI-SDR by **+5.21 dB**; its
-STOI (0.917) sits 0.003 below the noisy input (0.920) — the previous
+**+4.12 dB** over the noisy input and SI-SDR by **+5.76 dB**; its
+STOI (0.919) sits 0.001 below the noisy input (0.920) — the previous
 model's below-noisy STOI gap (−0.009, with the project's own
 metrics) is nearly closed, at a small
 segmental-SNR cost against that model (5.88 dB). Both models'
@@ -206,6 +209,9 @@ cross-corpus bullet under Evaluation.
   stated wherever it is reported. Measured on an 8-file subset
   (PESQ-WB): Noisy 2.11, SpectralSubtraction 2.19, Wiener 2.25,
   **CNN 2.33** — per-file scores in `reports/pesq_results.csv`.
+  **Re-run pending (12 Dec 2026):** PESQ subset pending
+  confirmation with the committed R1 model (offline Python
+  step, exported clips not committed).
 - **Listening** — see the subjective listening test subsection
   below.
 - **Cross-corpus check** — the shipped model, unchanged, was also
@@ -215,10 +221,15 @@ cross-corpus bullet under Evaluation.
   VoiceBank-DEMAND, as expected across corpora: the CNN is best on
   LSD (12.39 dB) and SI-SDR (11.09 dB), but Wiener leads on
   segmental SNR (8.13 vs 7.89 dB) and the CNN's STOI (0.912) sits
-  slightly below the noisy input (0.915). Full table in
-  `reports/EVALUATION.md`; per-file scores in
+  slightly below the noisy input (0.915). Per-file scores in
   `reports/dns_metrics_per_file.csv`, produced by
-  `tools/evaluate_dns.m`.
+  `tools/evaluate_dns.m`. **Re-run pending (12 Dec 2026):** the
+  DNS audio (`data_dns/clean`, `data_dns/noisy`,
+  `data_dns/pairs_manifest.csv`) is not committed to this repo
+  (size/licence), so this table cannot be regenerated from a
+  fresh clone until that subset is restored locally; the numbers
+  above are the last measured run and are pending confirmation
+  with the committed R1 model.
 
 Full report: [`reports/EVALUATION.md`](reports/EVALUATION.md).
 
@@ -286,7 +297,12 @@ essentially flat across methods because this set is already
 high-STOI. Per-file scores for all five methods:
 `reports/live_voice_test_results.csv`; runner:
 `tools/run_live_voice_test.m` (run in the final verification
-battery, MATLAB Online, R2026b, 2 Dec 2026).
+battery, MATLAB Online, R2026b, 2 Dec 2026). **Re-run pending
+(12 Dec 2026):** the live-voice audio set (clean/noisy folders
+passed as `testDir`) is not committed to this repo, so this
+table cannot be regenerated from a fresh clone until that set
+is restored locally; the numbers above are the last measured
+run and are pending confirmation with the committed R1 model.
 
 ## Real-time behaviour
 
@@ -399,7 +415,7 @@ STOI; Valentini-Botinhao et al. (2016) for the corpus.
   segmental SNR at a small intelligibility cost. The shipped
   operating point was chosen on held-out validation data, where it
   lifted STOI above the noisy reference; on the full test set the
-  remaining STOI gap is 0.003 (0.917 vs 0.920, Audio Toolbox
+  remaining STOI gap is 0.001 (0.919 vs 0.920, Audio Toolbox
   metrics), down from the previous model's 0.009 — bought with
   0.25 dB of segmental SNR
   against that model. The full before/after is in the ablation log,
@@ -425,7 +441,9 @@ step runs **only after `download_data()`** has fetched the full
 test set; on a fresh clone (sample data only) that step is
 **skipped**, and the other checks still run. A sample-only
 `evaluate_models()` run writes its outputs to `reports/sample/`
-and never overwrites the committed 824-file reports.
+and never overwrites the committed 824-file reports. Likewise a
+subset run such as `evaluate_models('MaxFiles', 8)` writes to
+`reports/subset/`; only a full run writes to `reports/`.
 
 ## AI assistance
 

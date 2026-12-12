@@ -103,8 +103,8 @@ function model = train_model_v3(varargin)
         lossSum = 0; lossCount = 0; skipped = 0;
         for k = 1:numel(order)
             pr = pairs(order(k));
-            [clean, fsC] = audioread(pr.cleanFile);
-            [noisy, fsN] = audioread(pr.noisyFile);
+            [clean, fsC] = readWavRobust(pr.cleanFile);
+            [noisy, fsN] = readWavRobust(pr.noisyFile);
             if fsC ~= 16000 || fsN ~= 16000
                 skipped = skipped + 1;
                 continue;
@@ -175,7 +175,7 @@ function [mu, sigma, specScale] = computeStats(pairs, winLen, hop)
     logSum = 0; logSqSum = 0; logCount = 0;
     powSum = 0; powCount = 0;
     for i = 1:numel(sampleIdx)
-        [noisy, ~] = audioread(pairs(sampleIdx(i)).noisyFile);
+        [noisy, ~] = readWavRobust(pairs(sampleIdx(i)).noisyFile);
         S = stftFrames(noisy, winLen, hop);
         lm = log1p(abs(S));
         logSum = logSum + sum(lm(:));

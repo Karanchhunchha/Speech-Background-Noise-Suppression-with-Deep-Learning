@@ -1,4 +1,6 @@
 function d = stoiScore(clean, est, fs)
+% REFERENCE IMPLEMENTATION ONLY: reported STOI/SI-SDR use Audio
+% Toolbox stoi/sisnr. Kept for cross-check tests (12 Dec 2026 review).
 %STOISCORE Short-time objective intelligibility (STOI), Taal et al. 2011.
 %   d = STOISCORE(clean, est, fs) computes the STOI of the degraded
 %   signal est relative to the clean reference clean, following

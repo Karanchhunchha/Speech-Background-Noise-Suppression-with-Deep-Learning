@@ -45,7 +45,7 @@ reproduction step RUNNING, worst deviation 0.00).
 - C2 PASS — main.m calls `download_data('ExtraTrainShards', 1)`
   before `train_model()`.
 - C3 PASS — retrain writes `denoiseNet_retrained.mat`; shipped
-  model SHA-256 unchanged in every session (7ae5037a…).
+  model SHA-256 unchanged in every session (c35c5343…).
 - C4 PASS — REVIEWERGUIDE matches the R1 config.
 - C5 PASS — `reports/reproduction.md` (verbatim training record,
   wall time, hashes, same-100-files comparison +0.22/+0.26/

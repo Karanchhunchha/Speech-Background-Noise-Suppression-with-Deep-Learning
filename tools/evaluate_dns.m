@@ -67,8 +67,8 @@ sisdr = zeros(nPairs, nMethods);
 inputSnr = zeros(nPairs, 1);
 
 for i = 1:nPairs
-    [clean, fsClean] = audioread(pairs(i).cleanFile);
-    [noisy, fsNoisy] = audioread(pairs(i).noisyFile);
+    [clean, fsClean] = readWavRobust(pairs(i).cleanFile);
+    [noisy, fsNoisy] = readWavRobust(pairs(i).noisyFile);
     assert(size(clean, 2) == 1, 'evaluate_dns:Mono', '%s is not mono.', pairs(i).cleanFile);
     assert(size(noisy, 2) == 1, 'evaluate_dns:Mono', '%s is not mono.', pairs(i).noisyFile);
     assert(fsClean == fsNoisy, 'evaluate_dns:FsMismatch', 'Sample-rate mismatch in %s.', pairs(i).id);

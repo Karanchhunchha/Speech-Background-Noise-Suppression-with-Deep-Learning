@@ -34,8 +34,8 @@ function results = run_live_voice_test(testDir)
     for i = 1:numel(files)
         tok = regexp(files(i).name, '^(.*)_snr(\d+)\.wav$', 'tokens', 'once');
         base = tok{1}; snrDb = str2double(tok{2});
-        [noisy, fs] = audioread(fullfile(noisyDir, files(i).name));
-        [clean, ~]  = audioread(fullfile(cleanDir, base + ".wav"));
+        [noisy, fs] = readWavRobust(fullfile(noisyDir, files(i).name));
+        [clean, ~]  = readWavRobust(fullfile(cleanDir, base + ".wav"));
         noisy = noisy(:,1); clean = clean(:,1);
         L = min(numel(noisy), numel(clean));
         noisy = noisy(1:L); clean = clean(1:L);

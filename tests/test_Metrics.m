@@ -35,7 +35,7 @@ classdef test_Metrics < matlab.unittest.TestCase
             pairs = listPairs(fullfile(rootDir, 'data', 'sample', 'clean'), ...
                               fullfile(rootDir, 'data', 'sample', 'noisy'));
             testCase.verifyNotEmpty(pairs);
-            [x, fs] = audioread(pairs(1).cleanFile);
+            [x, fs] = readWavRobust(pairs(1).cleanFile);
             testCase.verifyEqual(stoiScore(x, x, fs), 1, 'AbsTol', 1e-6);
         end
 
@@ -43,7 +43,7 @@ classdef test_Metrics < matlab.unittest.TestCase
             rootDir = fileparts(fileparts(mfilename('fullpath')));
             pairs = listPairs(fullfile(rootDir, 'data', 'sample', 'clean'), ...
                               fullfile(rootDir, 'data', 'sample', 'noisy'));
-            [x, fs] = audioread(pairs(1).cleanFile);
+            [x, fs] = readWavRobust(pairs(1).cleanFile);
             rng(11);
             noise = randn(size(x));
             noise = noise / norm(noise) * norm(x);          % 0 dB SNR mix
@@ -62,8 +62,8 @@ classdef test_Metrics < matlab.unittest.TestCase
             rootDir = fileparts(fileparts(mfilename('fullpath')));
             pairs = listPairs(fullfile(rootDir, 'data', 'sample', 'clean'), ...
                               fullfile(rootDir, 'data', 'sample', 'noisy'));
-            [x, fs] = audioread(pairs(1).cleanFile);
-            [y, ~] = audioread(pairs(1).noisyFile);
+            [x, fs] = readWavRobust(pairs(1).cleanFile);
+            [y, ~] = readWavRobust(pairs(1).noisyFile);
             s = stoiScore(x, y, fs);
             testCase.verifyGreaterThan(s, 0.3);
             testCase.verifyLessThan(s, 1);

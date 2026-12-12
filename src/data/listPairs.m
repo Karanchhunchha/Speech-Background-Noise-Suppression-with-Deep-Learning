@@ -35,9 +35,24 @@ end
 
 function names = datastoreFileNames(folder)
 %DATASTOREFILENAMES .wav file names (name + extension) in a folder.
-    ads = audioDatastore(folder, 'IncludeSubfolders', false, ...
-        'FileExtensions', '.wav');
-    files = ads.Files;
+    try
+        ads = audioDatastore(folder, 'IncludeSubfolders', false, ...
+            'FileExtensions', '.wav');
+        files = ads.Files;
+    catch
+        % audioDatastore can reject a whole folder with "The file
+        % type is not supported" when the folder also holds
+        % non-audio artefacts (e.g. MATLAB Drive sync files or
+        % download leftovers next to the .wav files, observed
+        % 12 Dec 2026 after download_data() in a clean clone,
+        % while direct audioread of the same .wav files worked).
+        % Listing must not depend on folder neighbours: fall back
+        % to a plain .wav directory listing, which returns the
+        % identical matched/sorted pair list.
+        listing = [dir(fullfile(folder, '*.wav')); ...
+                   dir(fullfile(folder, '*.WAV'))];
+        files = fullfile(folder, {listing.name});
+    end
     names = cell(1, numel(files));
     for i = 1:numel(files)
         [~, base, ext] = fileparts(files{i});

@@ -4,8 +4,10 @@ function ok = verify_submission()
 %     1. environment report (MATLAB release, products installed vs the
 %        project's required-products list),
 %     2. the full unit/integration test suite (RUN_ALL_TESTS),
-%     3. a quick re-evaluation of the first 8 test files, compared
-%        row-by-row against the committed reports/metrics_per_file.csv
+%     3. a quick re-evaluation of the first 8 test files (written
+%        to reports/subset/, never over the canonical reports),
+%        compared row-by-row against the committed
+%        reports/metrics_per_file.csv
 %        (tolerances: 0.05 dB SegSNR/LSD/SI-SDR, 0.005 STOI) — proves
 %        the shipped model + code reproduce the published numbers,
 %     4. README results-table consistency with reports/
@@ -52,11 +54,15 @@ function ok = verify_submission()
     if exist(perFileCsv, 'file') && ...
             exist(fullfile(rootDir, 'data', 'voicebank', 'clean_test'), 'dir')
         committed = readtable(perFileCsv);
-        before = snapshotReports(rootDir);
-        cleanup = onCleanup(@() restoreReports(rootDir, before));
+        % The 8-file reproduction is a subset run: evaluate_models
+        % writes it to reports/subset/ (explicit 'OutputDir' here so
+        % the canonical reports/ files are never overwritten, not
+        % even temporarily).
+        subsetDir = fullfile(rootDir, 'reports', 'subset');
         try
-        evaluate_models('MaxFiles', 8);
-        fresh = readtable(perFileCsv);
+        evaluate_models('MaxFiles', 8, 'OutputDir', subsetDir);
+        fresh = readtable(fullfile(subsetDir, 'metrics_per_file.csv'));
+        nCompare = min([8, height(fresh), height(committed)]);
         methodNames = {'Noisy', 'SpectralSubtraction', 'Wiener', 'LogMMSE', 'CNN'};
         worst = 0;
         for m = 1:numel(methodNames)
@@ -64,7 +70,7 @@ function ok = verify_submission()
                 col = [metric{1} methodNames{m}];
                 if any(strcmp(fresh.Properties.VariableNames, col)) && ...
                         any(strcmp(committed.Properties.VariableNames, col))
-                    d = max(abs(fresh.(col)(1:8) - committed.(col)(1:8)), [], 'omitnan');
+                    d = max(abs(fresh.(col)(1:nCompare) - committed.(col)(1:nCompare)), [], 'omitnan');
                     if startsWith(metric{1}, 'STOI')
                         worst = max(worst, d / 0.005);
                     else
@@ -86,7 +92,6 @@ function ok = verify_submission()
             fprintf('FAIL  metric reproduction errored: %s\n', ME.message);
             failures = failures + 1;
         end
-        clear cleanup;
     else
         fprintf('SKIP  metric reproduction (needs the dataset + committed reports).\n');
     end
@@ -157,24 +162,3 @@ function ok = verify_submission()
     end
 end
 
-function snap = snapshotReports(rootDir)
-%SNAPSHOTREPORTS Read the committed report files into memory.
-    names = {'metrics_per_file.csv', 'metrics_summary.csv', ...
-             'metrics_by_snr.csv', 'EVALUATION.md'};
-    snap = cell(0, 2);
-    for i = 1:numel(names)
-        f = fullfile(rootDir, 'reports', names{i});
-        if exist(f, 'file')
-            snap(end + 1, :) = {names{i}, fileread(f)}; %#ok<AGROW>
-        end
-    end
-end
-
-function restoreReports(rootDir, snap)
-%RESTOREREPORTS Put the committed report files back after the quick eval.
-    for i = 1:size(snap, 1)
-        fid = fopen(fullfile(rootDir, 'reports', snap{i, 1}), 'w');
-        fwrite(fid, snap{i, 2});
-        fclose(fid);
-    end
-end

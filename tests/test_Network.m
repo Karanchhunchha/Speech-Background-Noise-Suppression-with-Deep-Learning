@@ -61,7 +61,7 @@ classdef test_Network < matlab.unittest.TestCase
             rootDir = fileparts(fileparts(mfilename('fullpath')));
             pairs = listPairs(fullfile(rootDir, 'data', 'sample', 'clean'), ...
                               fullfile(rootDir, 'data', 'sample', 'noisy'));
-            [noisy, fs] = audioread(pairs(1).noisyFile);
+            [noisy, fs] = readWavRobust(pairs(1).noisyFile);
             model = struct('net', dlnetwork(buildDenoiseNetV3(257, 64)), ...
                 'mu', 0, 'sigma', 1, 'specScale', 1, 'maskBound', 2, ...
                 'kind', 'crm', 'winLen', 512, 'hop', 256, 'segLen', 64);
@@ -78,7 +78,7 @@ classdef test_Network < matlab.unittest.TestCase
             rootDir = fileparts(fileparts(mfilename('fullpath')));
             pairs = listPairs(fullfile(rootDir, 'data', 'sample', 'clean'), ...
                               fullfile(rootDir, 'data', 'sample', 'noisy'));
-            [noisy, fs] = audioread(pairs(1).noisyFile);
+            [noisy, fs] = readWavRobust(pairs(1).noisyFile);
             rng(5);
             X = randn(257, 64, 1, 16, 'single');
             Y = rand(257, 64, 1, 16, 'single');
@@ -99,7 +99,7 @@ classdef test_Network < matlab.unittest.TestCase
             rootDir = fileparts(fileparts(mfilename('fullpath')));
             pairs = listPairs(fullfile(rootDir, 'data', 'sample', 'clean'), ...
                               fullfile(rootDir, 'data', 'sample', 'noisy'));
-            [noisy, fs] = audioread(pairs(1).noisyFile);
+            [noisy, fs] = readWavRobust(pairs(1).noisyFile);
             noisy = noisy(1:2000);
             rng(5);
             X = randn(257, 64, 1, 16, 'single');

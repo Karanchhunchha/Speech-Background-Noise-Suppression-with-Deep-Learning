@@ -56,8 +56,8 @@ function results = validate_model(varargin)
     seg = zeros(nRows, 1); lsd = zeros(nRows, 1);
     stoi = zeros(nRows, 1); sisdr = zeros(nRows, 1);
     for i = 1:numel(names)
-        [clean, fs] = audioread(fullfile(cleanDir, names{i}));
-        [noisy, ~] = audioread(fullfile(noisyDir, names{i}));
+        [clean, fs] = readWavRobust(fullfile(cleanDir, names{i}));
+        [noisy, ~] = readWavRobust(fullfile(noisyDir, names{i}));
         clean = clean(:, 1); noisy = noisy(:, 1);
         n = min(numel(clean), numel(noisy));
         clean = clean(1:n); noisy = noisy(1:n);

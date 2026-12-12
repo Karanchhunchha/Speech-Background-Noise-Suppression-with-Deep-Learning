@@ -22,8 +22,8 @@ classdef test_DataSample < matlab.unittest.TestCase
             pairs = listPairs(fullfile(rootDir, 'data', 'sample', 'clean'), ...
                               fullfile(rootDir, 'data', 'sample', 'noisy'));
             for i = 1:numel(pairs)
-                [clean, fsC] = audioread(pairs(i).cleanFile);
-                [noisy, fsN] = audioread(pairs(i).noisyFile);
+                [clean, fsC] = readWavRobust(pairs(i).cleanFile);
+                [noisy, fsN] = readWavRobust(pairs(i).noisyFile);
                 testCase.verifyEqual(fsC, 16000);
                 testCase.verifyEqual(fsN, 16000);
                 testCase.verifyEqual(numel(clean), numel(noisy));

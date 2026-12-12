@@ -66,8 +66,8 @@ function results = ablate_mask(varargin)
     end
 
     for i = 1:numel(names)
-        [clean, fs] = audioread(fullfile(cleanDir, names{i}));
-        [noisy, ~] = audioread(fullfile(noisyDir, names{i}));
+        [clean, fs] = readWavRobust(fullfile(cleanDir, names{i}));
+        [noisy, ~] = readWavRobust(fullfile(noisyDir, names{i}));
         clean = clean(:, 1); noisy = noisy(:, 1);
         seg(1) = seg(1) + segSnrDb(clean, noisy);
         lsd(1) = lsd(1) + lsdDb(clean, noisy);

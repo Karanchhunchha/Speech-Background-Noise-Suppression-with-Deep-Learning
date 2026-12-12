@@ -78,7 +78,7 @@ function model = recalibrate_bn_v3(varargin)
         fill = 0;
         for k = 1:numel(order)
             pr = pairs(order(k));
-            [noisy, fsN] = audioread(pr.noisyFile);
+            [noisy, fsN] = readWavRobust(pr.noisyFile);
             if fsN ~= 16000
                 continue;
             end

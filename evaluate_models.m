@@ -28,6 +28,12 @@ function summary = evaluate_models(varargin)
 %   outputs are written to reports/sample/ instead of the canonical
 %   reports/ files, so a sample run can never overwrite the
 %   committed 824-file reports (MathWorks review, Dec 2026).
+%   Likewise, a subset run ('MaxFiles'/'StartIndex' covering fewer
+%   than all available pairs) writes to reports/subset/ instead of
+%   the canonical reports/ files, so e.g. evaluate_models(
+%   'MaxFiles', 8) can never replace the 824-file metrics with
+%   8-file numbers. Only a run covering every available pair (or an
+%   explicit 'OutputDir') writes to reports/.
 %
 %   Optional Audio Toolbox extras (MathWorks review follow-up,
 %   Dec 2026) — both are strictly additive: when they are disabled or
@@ -52,7 +58,8 @@ function summary = evaluate_models(varargin)
 %     'OutputDir'   write metrics_per_file.csv, metrics_summary.csv,
 %                   metrics_by_snr.csv and EVALUATION.md to this
 %                   folder instead of the default reports folder
-%                   (the sample fallback defaults to reports/sample)
+%                   (sample fallback: reports/sample; subset run:
+%                   reports/subset; full run: reports)
 %     'SaveEnhancedDir' if non-empty, also write the clean reference
 %                   and every method's enhanced .wav for the evaluated
 %                   files into this folder (used by the offline
@@ -103,10 +110,19 @@ function summary = evaluate_models(varargin)
              'license the Audio Toolbox and re-run; there is no ' ...
              'silent fallback to the project cross-check metrics.']);
     end
-    firstIdx = min(p.Results.StartIndex, numel(pairs));
-    lastIdx = min(numel(pairs), firstIdx + p.Results.MaxFiles - 1);
+    totalPairs = numel(pairs);
+    firstIdx = min(p.Results.StartIndex, totalPairs);
+    lastIdx = min(totalPairs, firstIdx + p.Results.MaxFiles - 1);
     pairs = pairs(firstIdx:lastIdx);
+    % A run covering fewer than all available pairs is a subset:
+    % its outputs must not overwrite the canonical full-set reports.
+    isSubset = numel(pairs) < totalPairs;
     fprintf('Evaluating %d pairs from %s\n', numel(pairs), dataNote);
+    if isSubset && ~usingSample && isempty(p.Results.OutputDir)
+        fprintf(['Subset run (%d of %d pairs): writing outputs to ' ...
+            'reports/subset/ (canonical reports/ files are ' ...
+            'untouched).\n'], numel(pairs), totalPairs);
+    end
 
     % Optional pretrained reference baseline (Audio Toolbox
     % enhanceSpeech): probe ONCE on a one-second segment of the first
@@ -123,7 +139,7 @@ function summary = evaluate_models(varargin)
             'reference row skipped.'];
     else
         try
-            [probeSig, probeFs] = audioread(pairs(1).noisyFile);
+            [probeSig, probeFs] = readWavRobust(pairs(1).noisyFile);
             probeSig = probeSig(1:min(numel(probeSig), probeFs), 1);
             enhanceSpeech(probeSig, probeFs);
             useEnhanceSpeech = true;
@@ -166,8 +182,8 @@ function summary = evaluate_models(varargin)
     sisdr = zeros(numel(pairs), numMethods);
     inputSnr = zeros(numel(pairs), 1);
     for i = 1:numel(pairs)
-        [clean, fs] = audioread(pairs(i).cleanFile);
-        [noisy, fsNoisy] = audioread(pairs(i).noisyFile);
+        [clean, fs] = readWavRobust(pairs(i).cleanFile);
+        [noisy, fsNoisy] = readWavRobust(pairs(i).noisyFile);
         if size(clean, 2) > 1 || size(noisy, 2) > 1
             error('evaluate_models:StereoNotSupported', ...
                 'Pair %s has more than one channel; this project expects mono audio.', pairs(i).id);
@@ -274,9 +290,9 @@ function summary = evaluate_models(varargin)
     end
 
     % Output folder: an explicit 'OutputDir' wins; the sample
-    % fallback writes to reports/sample/ so it can never overwrite
-    % the canonical 824-file reports; the full-data path keeps the
-    % canonical reports/ folder unchanged.
+    % fallback writes to reports/sample/ and a subset run to
+    % reports/subset/, so neither can overwrite the canonical
+    % 824-file reports; only a full run keeps reports/ unchanged.
     if ~isempty(p.Results.OutputDir)
         reportDir = p.Results.OutputDir;
         if ~isAbsolutePath(reportDir)
@@ -284,12 +300,17 @@ function summary = evaluate_models(varargin)
         end
     elseif usingSample
         reportDir = fullfile(rootDir, 'reports', 'sample');
+    elseif isSubset
+        reportDir = fullfile(rootDir, 'reports', 'subset');
     else
         reportDir = fullfile(rootDir, 'reports');
     end
     if ~exist(reportDir, 'dir'); mkdir(reportDir); end
     if usingSample
         fprintf(['Sample fallback: writing sample outputs to %s ' ...
+            '(canonical reports/ files are untouched).\n'], reportDir);
+    elseif isSubset && isempty(p.Results.OutputDir)
+        fprintf(['Subset run: writing subset outputs to %s ' ...
             '(canonical reports/ files are untouched).\n'], reportDir);
     end
     if ~isempty(enhanceSpeechNote)
@@ -334,6 +355,9 @@ function summary = evaluate_models(varargin)
     fidCleanup = onCleanup(@() fclose(fid));
     if usingSample
         fprintf(fid, '# Objective evaluation - SAMPLE (8 committed files, not the full test set)\n\n');
+    elseif isSubset
+        fprintf(fid, '# Objective evaluation - SUBSET (%d of %d files, not the full test set)\n\n', ...
+            numel(pairs), totalPairs);
     else
         fprintf(fid, '# Objective evaluation\n\n');
     end

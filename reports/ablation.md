@@ -134,9 +134,14 @@ what the trade bought and what it cost.
 > evaluation measured with the project's own metric
 > implementations (pre-switch, hand-written metrics). The
 > Dec 2026 re-evaluation with the Audio Toolbox `stoi`/`sisnr`
-> supersedes it as the current result — CNN 5.25 / 11.96 /
-> 0.917 / 13.66, STOI gap 0.003 — and `reports/metrics_summary.csv`
-> now holds that run. This section is kept as the
+> was superseded first by a Dec 2026 re-evaluation that ran
+> with the older v1 model (CNN 5.25 / 11.96 / 0.917 / 13.66 —
+> not the shipped model; correction recorded 12 Dec 2026), and
+> then by the 12 Dec 2026 regeneration with the committed R1
+> model (hash c35c5343…010 verified): CNN 5.63 / 11.90 / 0.919 /
+> 14.20, STOI gap 0.001 — `reports/metrics_summary.csv` now
+> holds that run. The 5.63 / 11.90 / 0.920 / 14.20 row in the
+> table above is the earlier R1 measurement with project metrics. This section is kept as the
 > model-selection record of the run that chose the operating
 > point.
 

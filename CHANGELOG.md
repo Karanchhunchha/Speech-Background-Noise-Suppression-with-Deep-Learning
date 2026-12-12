@@ -3,6 +3,57 @@
 All notable changes to this project are recorded here. Versions
 follow the submission history; dates are IST.
 
+## [Re-review] — MathWorks review round (2026-12-12)
+
+Revise-and-resubmit again; two blockers: (1) `main()` failed on a
+fresh clone — `reports/listening_test/rating_sheet.csv` was
+gitignored; blank template now committed, together with the real
+collected evidence (`rating_sheet_filled.csv`, 250 ratings from 10
+listeners on 3 Dec 2026, `answer_key.csv`, `listeners.md`), which
+the test also needs. (2) Published CNN results came from the older
+v1 model (SHA-256 7ae5037a…), not the committed R1 model
+(c35c5343…010); the earlier "metric switch" explanation was wrong
+(SegSNR/LSD method unchanged) and is corrected in
+FINAL_SUBMISSION_REPORT.md and RELEASENOTES.md. CNN results were regenerated 12 Dec 2026 with R1 in MATLAB
+Online (hash verified): 5.6349 / 11.905 / 0.91894 / 14.203,
+matching the reviewer's 5.64 / 11.90 / 0.919 / 14.20; metrics
+CSVs, EVALUATION.md, README table and chart replaced, status
+banners removed. demo_realtime re-run OK (CNN 9.003 / 10.987 /
+0.92845 / 16.914, RTF 0.1443). Live-voice, DNS and PESQ
+re-runs pending: their audio sets are not committed, so they
+cannot be regenerated from a fresh clone yet. `required_products.txt` now
+lists Signal Processing and DSP System Toolbox too.
+`stoiScore`/`sisdrDb` labelled reference-only. Listening ratings
+were collected 3 Dec 2026 (supersedes the "pending" notes in the
+2 Dec entries below): pooled MOS LogMMSE 3.88, Noisy 3.80,
+SpectralSubtraction 3.76, CNN 3.56, Wiener 3.50.
+Robust WAV reading added after a MATLAB Online verification run
+(12 Dec 2026) failed `main()` in `test_DataSample`: `audioread`
+intermittently reported "The file type is not supported" on the
+committed sample WAVs, which are valid RIFF PCM 16 kHz files
+(headers/sizes verified, git unmodified; the same files passed
+16/16 on immediate re-read, 20/20 on repeat, in a session that
+also showed a git "Bus error"). All pipeline/test reads now go
+through `src/audio/readWavRobust.m`: `audioread` with up to 3
+attempts, then a manual RIFF/WAVE parser (PCM 8/16/24/32-bit,
+float 32/64-bit) reproducing audioread's scaling (int16/32768
+etc.); genuinely unreadable files still rethrow audioread's
+error. `tests/test_ReadWavRobust.m` pins the fallback to
+audioread bit-exactly on the sample data. The one deliberate
+exception is `tools/audioToolboxCrossCheck.m`, whose purpose is
+comparing against base `audioread` itself.
+Subset-run guard: `evaluate_models('MaxFiles', 8)` was verified
+(12 Dec 2026, MATLAB Online) to overwrite the canonical
+824-file `reports/metrics_*.csv`/`EVALUATION.md` with 8-file
+numbers. Subset runs (`MaxFiles`/`StartIndex` covering fewer
+than all available pairs) now write to `reports/subset/`
+(gitignored, like `reports/sample/`) with a printed note; only
+a full run — or an explicit `'OutputDir'` — writes to
+`reports/`. `verify_submission`'s 8-file reproduction now
+reads `reports/subset/metrics_per_file.csv` (its old
+snapshot/restore of the canonical files is gone), and
+`RUN_FULL_EVAL` picks chunk CSVs up from `reports/subset/`.
+
 ## [Resubmission] — MathWorks review round (2026-12-02)
 
 Fixes made in response to the MathWorks revise-and-resubmit

@@ -50,8 +50,11 @@ demo_realtime()                        % regenerates reports/realtime_results.cs
 Sample safety: if the full test set has not been downloaded,
 `evaluate_models()` falls back to the 8 committed sample pairs and
 writes **all** outputs to `reports/sample/` — it never overwrites
-the canonical 824-file reports. An explicit output folder can be
-chosen with `evaluate_models('OutputDir', ...)`.
+the canonical 824-file reports. A subset run
+(`evaluate_models('MaxFiles', 8)`, or any `StartIndex`/`MaxFiles`
+combination covering fewer than all pairs) likewise writes to
+`reports/subset/`; only a full run writes to `reports/`. An
+explicit output folder can be chosen with `evaluate_models('OutputDir', ...)`.
 
 ## 4. Retraining the shipped model (R1)
 

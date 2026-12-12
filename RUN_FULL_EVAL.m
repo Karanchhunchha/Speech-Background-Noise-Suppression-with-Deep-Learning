@@ -1,7 +1,9 @@
 function RUN_FULL_EVAL()
 %RUN_FULL_EVAL Full 824-file re-evaluation with Audio Toolbox stoi/sisnr.
 %   Downloads the VoiceBank-DEMAND corpus (download_data), then evaluates
-%   in chunks of 100 files. After each chunk the per-file CSV is renamed
+%   in chunks of 100 files. Each chunk is a subset run, so
+%   evaluate_models writes it to reports/subset/ (never over the
+%   canonical reports); the per-file CSV is then renamed
 %   to reports/metrics_partNN.csv so a later chunk (or a later session)
 %   never overwrites it; chunks that already exist are SKIPPED, so this
 %   script is safe to re-run and resumes where it stopped. When all
@@ -28,7 +30,7 @@ function RUN_FULL_EVAL()
         n = min(chunkSize, totalFiles - s + 1);
         fprintf('\n===== CHUNK %d: files %d..%d =====\n', c, s, s + n - 1);
         evaluate_models('StartIndex', s, 'MaxFiles', n);
-        movefile(fullfile(reportDir, 'metrics_per_file.csv'), partFile);
+        movefile(fullfile(reportDir, 'subset', 'metrics_per_file.csv'), partFile);
         fprintf('CHUNK %d DONE -> %s\n', c, partFile);
     end
 

@@ -66,8 +66,8 @@ function stats = prepare_training_data(varargin)
     logCount = 0;
     out = 0;
     for i = 1:numUtt
-        [clean, fsC] = audioread(pairs(i).cleanFile);
-        [noisy, fsN] = audioread(pairs(i).noisyFile);
+        [clean, fsC] = readWavRobust(pairs(i).cleanFile);
+        [noisy, fsN] = readWavRobust(pairs(i).noisyFile);
         if fsC ~= 16000 || fsN ~= 16000
             error('prepare_training_data:BadRate', ...
                 'Expected 16 kHz audio, got %d/%d Hz for %s.', fsC, fsN, pairs(i).id);

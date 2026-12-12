@@ -35,8 +35,8 @@ function demo_denoise(varargin)
     if ~exist(outDir, 'dir'); mkdir(outDir); end
 
     for i = 1:numel(pairs)
-        [clean, fs] = audioread(pairs(i).cleanFile);
-        [noisy, fsNoisy] = audioread(pairs(i).noisyFile);
+        [clean, fs] = readWavRobust(pairs(i).cleanFile);
+        [noisy, fsNoisy] = readWavRobust(pairs(i).noisyFile);
         if size(clean, 2) > 1 || size(noisy, 2) > 1
             error('demo_denoise:StereoNotSupported', ...
                 'Pair %s has more than one channel; this project expects mono audio.', pairs(i).id);

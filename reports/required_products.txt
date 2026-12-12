@@ -1,3 +1,5 @@
 MATLAB
 Deep Learning Toolbox
 Audio Toolbox
+Signal Processing Toolbox
+DSP System Toolbox

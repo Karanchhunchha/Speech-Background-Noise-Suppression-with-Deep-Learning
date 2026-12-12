@@ -14,8 +14,8 @@ classdef test_EndToEnd < matlab.unittest.TestCase
             rootDir = fileparts(fileparts(mfilename('fullpath')));
             pairs = listPairs(fullfile(rootDir, 'data', 'sample', 'clean'), ...
                               fullfile(rootDir, 'data', 'sample', 'noisy'));
-            [clean, fs] = audioread(pairs(1).cleanFile);
-            [noisy, ~] = audioread(pairs(1).noisyFile);
+            [clean, fs] = readWavRobust(pairs(1).cleanFile);
+            [noisy, ~] = readWavRobust(pairs(1).noisyFile);
             n = min(numel(clean), numel(noisy));
             clean = clean(1:n);
             noisy = noisy(1:n);

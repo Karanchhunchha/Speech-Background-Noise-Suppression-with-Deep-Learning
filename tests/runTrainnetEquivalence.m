@@ -69,7 +69,7 @@ function report = runTrainnetEquivalence()
     end
     maxDiff = 0;
     for i = 1:nPairs
-        [noisy, fs] = audioread(pairs(i).noisyFile);
+        [noisy, fs] = readWavRobust(pairs(i).noisyFile);
         noisy = noisy(:, 1);
         yA = denoiseWithNet(noisy, fs, modelA, 'MaskFloor', 0, 'MaskExponent', 1);
         yB = denoiseWithNet(noisy, fs, modelB, 'MaskFloor', 0, 'MaskExponent', 1);

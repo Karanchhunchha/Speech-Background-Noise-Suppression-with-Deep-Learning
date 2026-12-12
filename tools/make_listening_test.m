@@ -35,8 +35,8 @@ function keyFile = make_listening_test(varargin)
 
     clips = {};
     for i = 1:numel(pairs)
-        [clean, fs] = audioread(pairs(i).cleanFile); %#ok<NASGU>
-        [noisy, ~] = audioread(pairs(i).noisyFile);
+        [clean, fs] = readWavRobust(pairs(i).cleanFile); %#ok<NASGU>
+        [noisy, ~] = readWavRobust(pairs(i).noisyFile);
         noisy = noisy(:, 1);
         enh = {noisy, spectralSubtraction(noisy, fs), ...
                wienerEnhance(noisy, fs), logMmseEnhance(noisy, fs), ...

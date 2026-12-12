@@ -47,7 +47,7 @@ function results = demo_realtime(varargin)
         error('demo_realtime:NoData', 'No pairs found (run download_data() or use the sample).');
     end
     pair = pairs(min(p.Results.FileIndex, numel(pairs)));
-    [noisy, fs] = audioread(pair.noisyFile);
+    [noisy, fs] = readWavRobust(pair.noisyFile);
     noisy = noisy(:, 1);
     model = loadDenoiseModel(fullfile(rootDir, 'models', 'denoiseNet.mat'));
 

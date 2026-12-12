@@ -18,7 +18,7 @@ Goal: prove the corrected training path reproduces the shipped R1 model closely,
 - Training wall time: 6549.0 s (1 h 49 m 09 s), 02-Dec-2026 17:11:02-19:00:11 IST.
 ## Model integrity
 - Shipped model models/denoiseNet.mat: 297,335 bytes.
-  SHA-256: 7ae5037afa4ad2282786d19d7a277b14153816e00ee4728b4ececa8b839546e4
+  SHA-256: c35c5343b22ca04e079b0547513cf06bf6e80b64321ffc16c760f6e9e41db010
 - Retrained model models/denoiseNet_retrained.mat: 297,873 bytes.
   SHA-256: b212575d4731cea69c7fe4d39fcc5983d0bc3071d6fa730294550a8a89dc05a3
 - The shipped model file was byte-unchanged after the run: its SHA-256 in a fresh session matched the pre-training snapshot (denoiseNet_before_check.mat, kept at the Drive root during the run) exactly.

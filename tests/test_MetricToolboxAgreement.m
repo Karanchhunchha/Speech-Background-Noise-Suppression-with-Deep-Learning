@@ -47,8 +47,8 @@ classdef test_MetricToolboxAgreement < matlab.unittest.TestCase
             assumeToolboxMetrics(testCase);
             pairs = samplePairs(testCase);
             for i = 1:numel(pairs)
-                [clean, fs] = audioread(pairs(i).cleanFile);
-                [noisy, ~] = audioread(pairs(i).noisyFile);
+                [clean, fs] = readWavRobust(pairs(i).cleanFile);
+                [noisy, ~] = readWavRobust(pairs(i).noisyFile);
                 n = min(numel(clean), numel(noisy));
                 hand = stoiScore(clean(1:n), noisy(1:n), fs);
                 tb = stoi(noisy(1:n), clean(1:n), fs);
@@ -61,8 +61,8 @@ classdef test_MetricToolboxAgreement < matlab.unittest.TestCase
             assumeToolboxMetrics(testCase);
             pairs = samplePairs(testCase);
             for i = 1:numel(pairs)
-                [clean, ~] = audioread(pairs(i).cleanFile);
-                [noisy, ~] = audioread(pairs(i).noisyFile);
+                [clean, ~] = readWavRobust(pairs(i).cleanFile);
+                [noisy, ~] = readWavRobust(pairs(i).noisyFile);
                 n = min(numel(clean), numel(noisy));
                 hand = sisdrDb(clean(1:n), noisy(1:n));
                 tb = sisnr(noisy(1:n), clean(1:n));
