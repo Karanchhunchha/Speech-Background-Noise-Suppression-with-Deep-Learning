@@ -16,6 +16,21 @@
   R1 model, hash c35c5343…010 verified, Audio Toolbox
   `stoi`/`sisnr`: 5.6349 / 11.905 / 0.91894 / 14.203.)
   Full table: `reports/metrics_summary.csv`.
+- **Live-voice and DNS re-run 12 Dec 2026** (MATLAB Online,
+  committed R1 model): live voice (15 unseen sentences at
+  0/5/10 dB, 225 rows; means computed from
+  `reports/live_voice_test_results.csv`) CNN best on
+  SegSNR/LSD/SI-SDR at every SNR (SegSNR 5.68/7.92/10.37 dB,
+  LSD 34.19/31.46/29.82 dB, SI-SDR 8.81/12.24/15.37 dB;
+  STOI 0.939/0.966/0.979, essentially flat) — superseding
+  the earlier live-voice table (CNN SI-SDR
+  7.59/11.09/14.17 dB), which did not match the shipped model.
+  DNS cross-corpus (150 pairs): CNN best on LSD (12.39 dB)
+  and SI-SDR (11.09 dB), Wiener leading on SegSNR
+  (8.13 vs 7.89 dB). Tables in README;
+  `reports/live_voice_test_results.csv`,
+  `reports/dns_metrics_summary.csv`. PESQ subset re-run
+  still pending.
 - Five evaluated methods: Noisy, SpectralSubtraction, Wiener,
   LogMMSE, CNN.
 - Test suite: the suite stood at 30 tests for the pre-Section-6

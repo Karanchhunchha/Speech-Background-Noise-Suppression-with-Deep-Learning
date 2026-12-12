@@ -332,10 +332,20 @@ MATLAB Online (R2026b) against commit `0ae7f08`:
 - **Live voice test (out of sample).** The shipped model and the
   baselines were run on 15 unseen sentences mixed with real
   DEMAND noise at 0/5/10 dB, scored with the Audio Toolbox
-  `stoi`/`sisnr`: the CNN is best on SegSNR, LSD and SI-SDR at
-  every SNR (e.g. at 0 dB, SI-SDR 7.59 vs 0.01 for the noisy
-  input). Full record: `reports/live_voice_test_results.csv`,
-  summarised in the README.
+  `stoi`/`sisnr`. **Re-run 12 Dec 2026 in MATLAB Online with
+  the committed R1 model** (superseding the earlier table,
+  which did not match the shipped model): the CNN is best on
+  SegSNR, LSD and SI-SDR at every SNR (SegSNR 5.68 / 7.92 /
+  10.37 dB and SI-SDR 8.81 / 12.24 / 15.37 dB at 0 / 5 /
+  10 dB, vs the best baseline's SI-SDR 0.74 / 5.72 / 10.63 dB);
+  STOI is essentially flat (CNN 0.939 / 0.966 / 0.979). Means
+  computed directly from the 225-row CSV, superseding the
+  earlier CNN SI-SDR 7.59 / 11.09 / 14.17 dB claim. Full record:
+  `reports/live_voice_test_results.csv` (225 rows), summarised
+  in the README. The DNS cross-corpus check was likewise
+  re-run 12 Dec 2026 with R1 on all 150 pairs: CNN best on
+  LSD (12.39 dB) and SI-SDR (11.09 dB), Wiener leading on
+  SegSNR (8.13 vs 7.89 dB) — `reports/dns_metrics_summary.csv`.
 
 **Final audit addendum (3 Dec 2026, later):** the suite has since
 grown to **42 test methods** (two listening-analysis regression
@@ -359,6 +369,9 @@ STOI gap to noisy input: 0.001 (0.919 vs 0.920). Verified in
 MATLAB Online R2026b: `main()` finished end to end, suite
 **45 passed / 0 failed / 0 incomplete**, `verify_submission()`
 **ALL CHECKS PASSED**. Deferred with reasons in RELEASENOTES:
-trainnet default, dsp.STFT streaming, resample swap. Live-voice /
-DNS / PESQ re-runs pending (audio not committed), marked as such
-in the README; no results fabricated.
+trainnet default, dsp.STFT streaming, resample swap. Live-voice
+and DNS were re-run 12 Dec 2026 with the committed R1 model
+(README tables updated; audio not committed, so regeneration
+needs those sets restored locally); only the PESQ subset
+re-run is still pending, marked as such in the README; no
+results fabricated.

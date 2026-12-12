@@ -19,9 +19,21 @@ Online (hash verified): 5.6349 / 11.905 / 0.91894 / 14.203,
 matching the reviewer's 5.64 / 11.90 / 0.919 / 14.20; metrics
 CSVs, EVALUATION.md, README table and chart replaced, status
 banners removed. demo_realtime re-run OK (CNN 9.003 / 10.987 /
-0.92845 / 16.914, RTF 0.1443). Live-voice, DNS and PESQ
-re-runs pending: their audio sets are not committed, so they
-cannot be regenerated from a fresh clone yet. `required_products.txt` now
+0.92845 / 16.914, RTF 0.1443). Live-voice and DNS re-run
+12 Dec 2026 in MATLAB Online with the committed R1 model:
+live voice (15 sentences/SNR, 225 rows in
+`reports/live_voice_test_results.csv`, means computed from
+that CSV) CNN best on SegSNR/LSD/SI-SDR at 0/5/10 dB
+(SegSNR 5.68/7.92/10.37, LSD 34.19/31.46/29.82, SI-SDR
+8.81/12.24/15.37; STOI 0.939/0.966/0.979) — this supersedes
+the earlier
+live-voice table (CNN SI-SDR 7.59/11.09/14.17), which did not
+match the shipped model. DNS (150 pairs,
+`reports/dns_metrics_summary.csv`): CNN best on LSD
+(12.39 dB) and SI-SDR (11.09 dB), Wiener leading on SegSNR
+(8.13 vs 7.89 dB). Their audio sets are not committed, so
+regenerating needs them restored locally. PESQ subset re-run
+still pending. `required_products.txt` now
 lists Signal Processing and DSP System Toolbox too.
 `stoiScore`/`sisdrDb` labelled reference-only. Listening ratings
 were collected 3 Dec 2026 (supersedes the "pending" notes in the

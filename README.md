@@ -258,14 +258,24 @@ cross-corpus bullet under Evaluation.
   LSD (12.39 dB) and SI-SDR (11.09 dB), but Wiener leads on
   segmental SNR (8.13 vs 7.89 dB) and the CNN's STOI (0.912) sits
   slightly below the noisy input (0.915). Per-file scores in
-  `reports/dns_metrics_per_file.csv`, produced by
-  `tools/evaluate_dns.m`. **Re-run pending (12 Dec 2026):** the
-  DNS audio (`data_dns/clean`, `data_dns/noisy`,
+  `reports/dns_metrics_per_file.csv`, summary in
+  `reports/dns_metrics_summary.csv`, produced by
+  `tools/evaluate_dns.m`. **Re-run 12 Dec 2026** in MATLAB
+  Online with the committed R1 model on all 150 pairs:
+
+  | Method | SegSNR (dB) | LSD (dB) | STOI | SI-SDR (dB) |
+  |---|---|---|---|---|
+  | Noisy | 7.30 | 14.31 | 0.915 | 9.23 |
+  | SpectralSubtraction | 7.78 | 14.00 | 0.916 | 9.54 |
+  | Wiener | **8.13** | 13.88 | 0.915 | 9.90 |
+  | LogMMSE | 8.04 | 13.52 | 0.916 | 9.83 |
+  | CNN | 7.89 | **12.39** | 0.912 | **11.09** |
+
+  The CNN is best on LSD and SI-SDR; Wiener leads on SegSNR.
+  The DNS audio (`data_dns/clean`, `data_dns/noisy`,
   `data_dns/pairs_manifest.csv`) is not committed to this repo
-  (size/licence), so this table cannot be regenerated from a
-  fresh clone until that subset is restored locally; the numbers
-  above are the last measured run and are pending confirmation
-  with the committed R1 model.
+  (size/licence), so regenerating this table needs that subset
+  restored locally.
 
 Full report: [`reports/EVALUATION.md`](reports/EVALUATION.md).
 
@@ -312,7 +322,7 @@ test is reported for completeness, as the brief requires.
 
 ### Live voice test (out of sample)
 
-As a final out-of-sample check, the shipped model and the three
+As a final out-of-sample check, the shipped model and the
 classical baselines were run on speech the project never trained
 or evaluated on: 15 unseen sentences, each mixed with real
 DEMAND noise at 0, 5 and 10 dB SNR (45 mixtures), scored with
@@ -322,23 +332,33 @@ Means over the 15 sentences at each SNR:
 | SNR | Method | SegSNR (dB) | LSD (dB) | STOI | SI-SDR (dB) |
 |---|---|---|---|---|---|
 | 0 dB | Noisy | −0.22 | 38.08 | 0.936 | 0.01 |
-| 0 dB | CNN | **4.80** | **34.36** | 0.936 | **7.59** |
+| 0 dB | SpectralSubtraction | 0.46 | 36.65 | 0.937 | 0.28 |
+| 0 dB | Wiener | 1.55 | 35.50 | 0.937 | 0.74 |
+| 0 dB | LogMMSE | 1.25 | 36.06 | 0.937 | 0.69 |
+| 0 dB | CNN | **5.68** | **34.19** | **0.939** | **8.81** |
 | 5 dB | Noisy | 3.12 | 34.72 | 0.965 | 5.01 |
-| 5 dB | CNN | **6.83** | **31.52** | 0.963 | **11.09** |
+| 5 dB | SpectralSubtraction | 3.83 | 33.27 | 0.965 | 5.27 |
+| 5 dB | Wiener | 4.84 | 32.29 | 0.965 | 5.72 |
+| 5 dB | LogMMSE | 4.63 | 32.72 | 0.965 | 5.68 |
+| 5 dB | CNN | **7.92** | **31.46** | **0.966** | **12.24** |
 | 10 dB | Noisy | 7.70 | 32.57 | 0.980 | 10.00 |
-| 10 dB | CNN | **9.23** | **29.78** | 0.977 | **14.17** |
+| 10 dB | SpectralSubtraction | 8.39 | 31.18 | 0.980 | 10.23 |
+| 10 dB | Wiener | 9.23 | 30.42 | 0.980 | 10.63 |
+| 10 dB | LogMMSE | 9.03 | 30.78 | 0.980 | 10.59 |
+| 10 dB | CNN | **10.37** | **29.82** | 0.979 | **15.37** |
 
-The CNN is best on SegSNR, LSD and SI-SDR at every SNR; STOI is
-essentially flat across methods because this set is already
-high-STOI. Per-file scores for all five methods:
+The CNN is best on SegSNR, LSD and SI-SDR at every SNR
+(SI-SDR 8.81 / 12.24 / 15.37 dB at 0 / 5 / 10 dB, vs the best
+baseline's 0.74 / 5.72 / 10.63 dB); STOI is essentially flat
+across methods (CNN 0.939 / 0.966 / 0.979). Per-file scores for all five methods (225 rows):
 `reports/live_voice_test_results.csv`; runner:
-`tools/run_live_voice_test.m` (run in the final verification
-battery, MATLAB Online, R2026b, 2 Dec 2026). **Re-run pending
-(12 Dec 2026):** the live-voice audio set (clean/noisy folders
-passed as `testDir`) is not committed to this repo, so this
-table cannot be regenerated from a fresh clone until that set
-is restored locally; the numbers above are the last measured
-run and are pending confirmation with the committed R1 model.
+`tools/run_live_voice_test.m`. **Re-run 12 Dec 2026** in
+MATLAB Online with the committed R1 model; these numbers
+supersede the earlier live-voice table (CNN SI-SDR
+7.59 / 11.09 / 14.17 dB), which did not match the shipped
+model. Means above are computed directly from the 225-row CSV. The live-voice audio set (clean/noisy
+folders passed as `testDir`) is not committed to this repo,
+so regenerating this table needs that set restored locally.
 
 ## Real-time behaviour
 
@@ -477,8 +497,10 @@ comes from the R1 file above.
   [Data](#data--and-why-not-dns) — reproducibility at reviewer
   scale, plus a DNS cross-corpus check.
 - **Which results can't be regenerated from a fresh clone?**
-  Live-voice, DNS and PESQ tables (audio not committed) are
-  marked re-run pending where they appear; everything else
+  Live-voice and DNS tables were re-run 12 Dec 2026 with the
+  committed R1 model, but their audio is not committed, so
+  regenerating them needs those sets restored locally; the
+  PESQ subset is still marked re-run pending. Everything else
   regenerates from committed code + `download_data()`.
 
 ## Limitations, stated plainly
