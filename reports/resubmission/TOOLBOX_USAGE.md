@@ -1,5 +1,8 @@
 # Toolbox usage — Section 6 adoption record
 
+
+> **Update 12 Dec 2026:** `resample` (Signal Processing Toolbox) is now ADOPTED in `src/metrics/stoiScore.m` for the 10 kHz cross-check step; `resampleFFT.m` is reference-only. Earlier NOT REPLACED/B6 text below is superseded history.
+
 Project #193 resubmission, branch `resubmission-fixes-2026-12-02`.
 This file records, for every toolbox function the MathWorks review and
 the project brief name: where it is used, the code change made in the

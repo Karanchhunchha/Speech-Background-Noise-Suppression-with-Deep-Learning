@@ -14,13 +14,16 @@ from the repository root in MATLAB (verified on R2026b).
   there is no silent fallback. The project's own `stoiScore` /
   `sisdrDb` implementations remain in `src/metrics/` only as
   cross-checks exercised by the test suite.
-- Signal Processing Toolbox (optional): only the STFT
-  cross-check test uses it.
+- Signal Processing Toolbox (required): `stftFrames` /
+  `istftFrames` delegate to its `stft` / `istft` (and `hann`),
+  so the baselines, inference and metrics all need it.
+- DSP System Toolbox (required): `demo_realtime()` streams
+  through `dsp.AsyncBuffer`.
 
 ## 1. Quick check (fresh clone, no downloads)
 
 ```matlab
-ok = run_all_tests()     % full test suite (40 methods) on the committed sample pairs
+ok = run_all_tests()     % full test suite (45 methods) on the committed sample pairs
 demo_denoise()           % before/after audio + spectrograms
 verify_submission()      % one-command reviewer self-check
 ```
@@ -80,6 +83,7 @@ make_listening_test('NumPairs', 5)     % 5 pairs x 5 methods (incl. LogMMSE), bl
 results = analyze_listening_test()     % per-method mean opinion scores
 ```
 
-See `reports/listening_test/README.md` for the full protocol. No
-ratings are pre-filled; results are reported only after real
-ratings have been collected.
+See `reports/listening_test/README.md` for the full protocol.
+Ratings have been collected (10 listeners, 250 ratings,
+3 Dec 2026; pooled MOS in the README); the blank template
+`rating_sheet.csv` stays blank for re-runs.

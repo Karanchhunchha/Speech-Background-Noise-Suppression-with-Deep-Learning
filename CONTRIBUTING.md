@@ -6,8 +6,9 @@ kept deliberately small and verifiable. If you fork or extend it:
 - Run `run_all_tests()` before changing behaviour; run
   `verify_submission()` before calling anything done.
 - Toolboxes: Deep Learning Toolbox for the model, Audio
-  Toolbox for the reported STOI/SI-SDR metrics (`stoi`/`sisnr`)
-  and Signal Processing Toolbox for the STFT/ISTFT delegation
+  Toolbox for the reported STOI/SI-SDR metrics (`stoi`/`sisnr`),
+  Signal Processing Toolbox for the STFT/ISTFT delegation and
+  DSP System Toolbox for `dsp.AsyncBuffer` in `demo_realtime`
   are required, as the brief asks. The STFT/ISTFT wrappers
   (`stftFrames`/`istftFrames`) delegate to the toolbox
   `stft`/`istft`, the STOI/SI-SDR cross-check implementations

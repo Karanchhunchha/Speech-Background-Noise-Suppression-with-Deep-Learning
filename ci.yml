@@ -25,7 +25,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: matlab-actions/setup-matlab@v3
         with:
-          products: Deep Learning Toolbox Audio Toolbox Signal Processing Toolbox
+          products: Deep Learning Toolbox Audio Toolbox Signal Processing Toolbox DSP System Toolbox
       - uses: matlab-actions/run-build@v3
         with:
           tasks: verify

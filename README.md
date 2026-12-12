@@ -37,6 +37,10 @@ generated from `reports/metrics_summary.csv` by
 
 *Generated from the same CSV by `tools/make_results_chart.m` — all
 six methods, including LogMMSE and EnhanceSpeechPretrained, are in the chart.
+`EnhanceSpeechPretrained` is the Audio Toolbox pretrained
+`enhanceSpeech` model included as a reference — not trained by us;
+it has the best LSD and STOI in the table but the worst SegSNR
+and SI-SDR.
 Full report: `reports/EVALUATION.md`. Per-SNR breakdown:
 `reports/metrics_by_snr.csv`. The CNN improves segmental SNR by
 **+4.12 dB** over the noisy input and SI-SDR by **+5.76 dB**; its
@@ -187,9 +191,9 @@ the item-by-item toolbox record is in
 |---|---|---|
 | [Deep Learning Toolbox](https://www.mathworks.com/help/deeplearning/) | CNN definition, training, mask inference (`trainNetwork`, `predict`) | `src/dl/` |
 | [Audio Toolbox](https://www.mathworks.com/help/audio/) | **Reported** STOI and SI-SDR: `stoi(processed, reference, fs)` and `sisnr(processed, reference)` in the evaluation. If these functions are unavailable the evaluation errors loudly — there is no silent fallback. Also the file-listing path: `listPairs` lists the data and evaluation files with `audioDatastore` | `evaluate_models.m`, `tools/evaluate_dns.m`, `src/data/listPairs.m`, `tools/audioToolboxCrossCheck.m` |
-| [Signal Processing Toolbox](https://www.mathworks.com/help/signal/) | STFT/ISTFT delegation: `stftFrames`/`istftFrames` call toolbox `stft`/`istft` and `hannPeriodic` calls `hann`. Equivalence to the legacy hand-written implementations is verified to ≤ 1e-6 by `tests/testToolboxEquivalence.m`; `tests/test_ToolboxCrossCheck.m` cross-checks against toolbox `stft` directly | `src/audio/`, `tests/` |
-| [DSP System Toolbox](https://www.mathworks.com/help/dsp/) | Streaming buffer (`dsp.AsyncBuffer`) for the frame-by-frame real-time demo | `demo_realtime.m` |
-| Base MATLAB | Baselines, SegSNR/LSD, the DFT-domain resampler (`resampleFFT`), and the STOI/SI-SDR cross-check implementations (`stoiScore`/`sisdrDb`, kept for the tests — not the reported values) | `src/baselines/`, `src/metrics/`, `src/audio/` |
+| [Signal Processing Toolbox](https://www.mathworks.com/help/signal/) | STFT/ISTFT delegation: `stftFrames`/`istftFrames` call toolbox `stft`/`istft` and `hannPeriodic` calls `hann`. Equivalence to the legacy hand-written implementations is verified to ≤ 1e-6 by `tests/testToolboxEquivalence.m`; `tests/test_ToolboxCrossCheck.m` cross-checks against toolbox `stft` directly. Also `resample` for the 10 kHz step of the STOI cross-check (`stoiScore`; required there, no fallback) | `src/audio/`, `src/metrics/stoiScore.m`, `tests/` |
+| [DSP System Toolbox](https://www.mathworks.com/help/dsp/) | Streaming buffer (`dsp.AsyncBuffer`) for the chunk-streaming real-time demo | `demo_realtime.m` |
+| Base MATLAB | Baselines, SegSNR/LSD, and the STOI/SI-SDR cross-check implementations (`stoiScore`/`sisdrDb`, kept for the tests — not the reported values; `stoiScore`'s 10 kHz resampling uses Signal Processing Toolbox `resample`). `resampleFFT` is a reference-only DFT-domain resampler, not used in the reported or cross-check path | `src/baselines/`, `src/metrics/`, `src/audio/` |
 
 ## Data — and why not DNS
 
@@ -303,7 +307,9 @@ collection is organised as follows (full instructions:
 **Status: collected (3 Dec 2026).** Ten listeners each rated
 all 25 blinded clips (250 ratings, integers 1–5; collected in
 two rounds of five listeners, every rating pooled, none
-discarded); the filled sheet is
+discarded). Disclosure: the author (Karan) was one of the ten
+blinded listeners (round 1; see
+`reports/listening_test/listeners.md`). The filled sheet is
 `reports/listening_test/rating_sheet_filled.csv` and the
 summary is `reports/listening_test_results.csv`:
 
@@ -334,7 +340,7 @@ Means over the 15 sentences at each SNR:
 |---|---|---|---|---|---|
 | 0 dB | Noisy | −0.22 | 38.08 | 0.936 | 0.01 |
 | 0 dB | SpectralSubtraction | 0.46 | 36.65 | 0.937 | 0.28 |
-| 0 dB | Wiener | 1.55 | 35.50 | 0.937 | 0.74 |
+| 0 dB | Wiener | 1.54 | 35.50 | 0.937 | 0.74 |
 | 0 dB | LogMMSE | 1.25 | 36.06 | 0.937 | 0.69 |
 | 0 dB | CNN | **5.68** | **34.19** | **0.939** | **8.81** |
 | 5 dB | Noisy | 3.12 | 34.72 | 0.965 | 5.01 |
@@ -351,7 +357,19 @@ Means over the 15 sentences at each SNR:
 The CNN is best on SegSNR, LSD and SI-SDR at every SNR
 (SI-SDR 8.81 / 12.24 / 15.37 dB at 0 / 5 / 10 dB, vs the best
 baseline's 0.74 / 5.72 / 10.63 dB); STOI is essentially flat
-across methods (CNN 0.939 / 0.966 / 0.979). Per-file scores for all five methods (225 rows):
+across methods (CNN 0.939 / 0.966 / 0.979).
+
+*Why LSD here (~30–38 dB) is far above the VoiceBank table
+(11.90 dB): both use the same `src/metrics/lsdDb.m`, which
+averages the RMS log-power ratio over **all** STFT frames and
+bins with only a 1e-12 floor. The live clean voice is synthetic
+with about a third of frames near-silent pauses, where residual
+noise against a near-zero clean spectrum produces very large
+log ratios that dominate the average; VoiceBank clean speech
+has no such silent frames. Compare LSD within each table, not
+absolute LSD across the two sets.*
+
+Per-file scores for all five methods (225 rows):
 `reports/live_voice_test_results.csv`; runner:
 `tools/run_live_voice_test.m`. **Re-run 12 Dec 2026** in
 MATLAB Online with the committed R1 model; these numbers
@@ -414,7 +432,7 @@ frozen in `reports/baseline_v1.csv` for the before/after record.
 | `prepare_training_data.m` / `train_model.m` | Patch building and CNN training |
 | `evaluate_models.m` / `merge_evaluation.m` | Objective evaluation (chunkable; merge refuses overlaps) |
 | `demo_denoise.m` / `demo_realtime.m` | Listening demo and streaming real-time benchmark (`dsp.AsyncBuffer`) |
-| `src/audio/` | STFT/ISTFT wrappers (`stftFrames`/`istftFrames`, delegating to Signal Processing Toolbox `stft`/`istft`) / DFT-domain resampler |
+| `src/audio/` | STFT/ISTFT wrappers (`stftFrames`/`istftFrames`, delegating to Signal Processing Toolbox `stft`/`istft`); `resampleFFT` reference-only (not used in the reported path) |
 | `src/metrics/` | SegSNR, LSD, and the STOI/SI-SDR cross-check implementations (reported STOI/SI-SDR come from Audio Toolbox `stoi`/`sisnr`) |
 | `src/baselines/` | Spectral subtraction, decision-directed Wiener |
 | `src/dl/` | IRM target, network, model loader, inference |

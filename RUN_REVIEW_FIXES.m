@@ -1,7 +1,7 @@
 function RUN_REVIEW_FIXES()
 %RUN_REVIEW_FIXES Verification script for the Dec 2026 MathWorks review fixes.
 %   Runs, in order, printing a clear marker after each stage:
-%     1. run_all_tests()            (30 tests expected)
+%     1. run_all_tests()            (45 tests expected)
 %     2. verify_submission()        (before sample run)
 %     3. evaluate_models()          (sample fallback -> reports/sample/,
 %                                    canonical reports must NOT change)

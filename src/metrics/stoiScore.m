@@ -9,7 +9,8 @@ function d = stoiScore(clean, est, fs)
 %   Speech", IEEE Trans. Audio Speech Lang. Process. 19(7), 2011, and
 %   mirroring the reference implementation of that algorithm:
 %
-%   1. Both signals are resampled to 10 kHz.
+%   1. Both signals are resampled to 10 kHz with the Signal
+%      Processing Toolbox resample (required; no fallback).
 %   2. Silent frames are removed in the time domain: 256-sample
 %      Hann-windowed frames (hop 128) whose energy is more than 40 dB
 %      below the loudest clean frame are dropped, and the kept frames
@@ -25,8 +26,9 @@ function d = stoiScore(clean, est, fs)
 %      STOI is the mean correlation — at most 1, and in [0, 1] for
 %      degraded speech in practice; STOI(x, x) = 1.
 %
-%   Clean-room implementation from the paper, included so the project
-%   needs no toolbox. It was cross-validated against pystoi, a
+%   Clean-room implementation from the paper, kept as a cross-check
+%   only (reported STOI uses Audio Toolbox stoi). It was
+%   cross-validated against pystoi, a
 %   reference implementation of Taal et al. (2011), on the committed
 %   sample pairs: agreement within 0.0005 on every file (e.g. noisy
 %   p232_001: 0.8976 reference, 0.8971 here). An earlier draft of this function used a 512-sample
@@ -40,8 +42,14 @@ function d = stoiScore(clean, est, fs)
     clean = clean(1:n);
     est = est(1:n);
     if fs ~= 10000
-        clean = resampleFFT(clean, fs, 10000);
-        est = resampleFFT(est, fs, 10000);
+        if isempty(which('resample'))
+            error('stoiScore:MissingToolbox', ...
+                ['Signal Processing Toolbox resample is required ' ...
+                 'for the 10 kHz STOI resampling step; it was not found.']);
+        end
+        g = gcd(fs, 10000);
+        clean = resample(clean, 10000 / g, fs / g);
+        est = resample(est, 10000 / g, fs / g);
     end
 
     [clean, est] = removeSilentFrames(clean, est);

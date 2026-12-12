@@ -1,5 +1,8 @@
 # Blockers — MathWorks #193 resubmission
 
+
+> **Update 12 Dec 2026:** `resample` (Signal Processing Toolbox) is now ADOPTED in `src/metrics/stoiScore.m` for the 10 kHz cross-check step; `resampleFFT.m` is reference-only. Earlier NOT REPLACED/B6 text below is superseded history.
+
 State as of 2 Dec 2026, updated after the Section 6,
 listening-panel and wording commits (branch
 `resubmission-fixes-2026-12-02`; per-gate statuses from the

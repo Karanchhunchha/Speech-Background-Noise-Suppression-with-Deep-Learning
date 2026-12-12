@@ -1,6 +1,12 @@
-# Pre-submission audit — reviewer checklist (3 Dec 2026)
+# Pre-submission audit — reviewer checklist (3 Dec 2026; current-state notes 12 Dec 2026)
 
 Audit run against local HEAD `495f4e5` per the master audit prompt.
+Current state (12 Dec 2026): suite grown 42 → 45 test methods
+(45 passed / 0 failed / 0 incomplete in MATLAB Online, `main()`
+finished, `verify_submission()` ALL CHECKS PASSED) and the CNN
+STOI gap is 0.001 (R1 regenerated; the 0.003 below came from the
+v1-model run). Historical 42/42 entries below describe that
+3 Dec audit run.
 Evidence files are in this folder: `audit_diary_d6596a3.txt`
 (session 1: hashes, sample-run isolation, which -all),
 `audit_diary_495f4e5.txt` (final session: identity check, MOS
@@ -77,7 +83,7 @@ reproduction step RUNNING, worst deviation 0.00).
 - E4 PASS — all callers on stftFrames/istftFrames (baselines,
   lsdDb, denoiseWithNet, prepare_training_data, train_model_v3,
   demo_denoise).
-- E5 PASS — toolbox equivalence tests inside the 42/42 suite.
+- E5 PASS — toolbox equivalence tests inside the then-42/42 suite (now 45/45, 12 Dec 2026).
 - E6 PASS — per-item statuses recorded in TOOLBOX_USAGE.md
   (hann DONE; resample BLOCKED-by-design — resampleFFT is the
   cross-check; audioDatastore DONE; visqol hook; enhanceSpeech
@@ -94,11 +100,12 @@ reproduction step RUNNING, worst deviation 0.00).
   on a fresh clone.
 - F4 PASS — Literature item 5: Choi et al., Interspeech 2020,
   arXiv:2006.00687.
-- F5 PASS — REVIEWERGUIDE: 42 test methods, STOI gap 0.003,
-  R1 config.
+- F5 PASS — REVIEWERGUIDE: 45 test methods, STOI gap 0.001,
+  R1 config (at the 3 Dec audit it read 42 / 0.003; updated
+  12 Dec 2026).
 - F6 PASS — FINAL_SUBMISSION_REPORT headline = R1 numbers;
   the old "Audio Toolbox unusable" claim is withdrawn in the
-  text; final addendum records the 42/42 audit run.
+  text; final addendum records the 45/45 run of 12 Dec 2026 (42/42 at this audit).
 - F7 PASS — SUBMISSION_CHECKLIST references DATASET.md,
   REPRODUCIBILITY.md, RELEASENOTES.md — all exist.
 - F8 PASS — buildDenoiseNet header claims no fixed training
@@ -109,7 +116,8 @@ reproduction step RUNNING, worst deviation 0.00).
 - T1 PASS — fresh-copy `main()` ran clean; canonical reports
   unchanged (session 1).
 - T2 PASS — 42 passed / 0 failed / 0 incomplete on 495f4e5
-  (`test_summary.json`); docs updated to the printed count (42).
+  (`test_summary.json`, historical); suite since grown to 45,
+  verified 45/0/0 on 12 Dec 2026; docs updated to 45.
 - T3 PASS — verify_log.txt: ALL CHECKS PASSED on 495f4e5
   (metric reproduction SKIP on the fresh copy; RUNNING + PASS
   in the with-dataset fb368f5 log).

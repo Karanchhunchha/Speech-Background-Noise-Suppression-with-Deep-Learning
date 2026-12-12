@@ -10,8 +10,12 @@
   validation (see `reports/ablation.md`).
 - **Full 824-file VoiceBank-DEMAND test set** (speakers never seen
   in training): CNN SegSNR 5.63 dB, LSD 11.90 dB, STOI 0.919,
-  SI-SDR 14.20 dB — best of the five methods on SegSNR, LSD and
-  SI-SDR; STOI 0.001 below the noisy input (0.920).
+  SI-SDR 14.20 dB — best of the five project methods on SegSNR,
+  LSD and SI-SDR; STOI 0.001 below the noisy input (0.920).
+  (The sixth CSV row, `EnhanceSpeechPretrained`, is a pretrained
+  Audio Toolbox reference, not a project method: LSD 10.24 dB and
+  STOI 0.928 are better than the CNN's, but its SegSNR 0.87 dB
+  and SI-SDR 5.50 dB are below the noisy input.)
   (Regenerated 12 Dec 2026 in MATLAB Online with the committed
   R1 model, hash c35c5343…010 verified, Audio Toolbox
   `stoi`/`sisnr`: 5.6349 / 11.905 / 0.91894 / 14.203.)
@@ -35,13 +39,21 @@
   p232_001–010 subset), offline Python PESQ-WB: Noisy 2.180,
   SpectralSubtraction 2.213, Wiener 2.229, LogMMSE 2.225,
   CNN 2.298 (N = 8 each; `reports/pesq_results.csv`).
-- Five evaluated methods: Noisy, SpectralSubtraction, Wiener,
-  LogMMSE, CNN.
-- Test suite: the suite stood at 30 tests for the pre-Section-6
-  verification (2 Dec 2026); it has since grown to 40 test
-  methods — the latest run record is
-  `reports/resubmission/test_summary.json`. Reviewer self-check:
-  `verify_submission()`.
+- Five evaluated project methods: Noisy, SpectralSubtraction,
+  Wiener, LogMMSE, CNN (plus the `EnhanceSpeechPretrained`
+  pretrained reference row in the CSV/README — see above).
+- Listening test done: 10 listeners, 250 ratings (3 Dec 2026);
+  pooled MOS LogMMSE 3.88, Noisy 3.80, SpectralSubtraction 3.76,
+  CNN 3.56, Wiener 3.50 — the CNN is not top subjectively,
+  plausibly because its masking artifacts are audible despite
+  its objective gains.
+- Test suite: 45 test methods, verified 12 Dec 2026 in MATLAB
+  Online (45 passed / 0 failed / 0 incomplete, `main()` finished,
+  `verify_submission()` ALL CHECKS PASSED). Historically it stood
+  at 30 tests for the pre-Section-6 verification (2 Dec 2026),
+  then 40, then 42 at the 3 Dec audit
+  (`reports/resubmission/test_summary.json` records that 42-test
+  run). Reviewer self-check: `verify_submission()`.
 
 ## Dec 2026 — MathWorks review round (revise-and-resubmit fixes)
 
@@ -65,8 +77,9 @@
   `stft` / `istft` — see the status section below.)
 - Listening test: LogMMSE added to `make_listening_test`
   (5 pairs × 5 methods); protocol documented in
-  `reports/listening_test/README.md`. Listener ratings
-  collection is pending — no listener scores are claimed. (An
+  `reports/listening_test/README.md`. Listener ratings were
+  pending at that point (superseded: collected 3 Dec 2026,
+  10 listeners / 250 ratings — see the R1 section above). (An
   AI-agent panel briefly reported on 2 Dec 2026 was removed on
   3 Dec 2026.)
 - Documentation aligned with the shipped R1 model: README,
@@ -77,8 +90,9 @@
   R2026b):** full 824-file re-evaluation with the Audio Toolbox
   metrics above; test suite 30 passed / 0 failed / 0 incomplete
   (the suite stood at 30 tests for that pre-Section-6
-  verification; it has since grown to 40 test methods — the
-  latest run record is `reports/resubmission/test_summary.json`);
+  verification; it has since grown to 45 test methods, verified
+  12 Dec 2026 — `reports/resubmission/test_summary.json` records
+  the historical 42-test audit run of 3 Dec 2026);
   `verify_submission()` ALL CHECKS PASSED after the merge
   (metric reproduction worst deviation 0.00 of tolerance; the
   README table matches the CSV); `demo_realtime()` re-run —
@@ -127,15 +141,28 @@ HEAD scheduled. The item-by-item record is in
   buffer loop in the battery and `reports/realtime_results.csv`
   regenerated (CNN real-time factor 0.108).
 - `trainnet` path added as `train_model_trainnet.m` (`dlnetwork` +
-  `trainnet`); the equivalence check **ran** in the battery and
-  the two paths are **not** equivalent at smoke scale (max
-  prediction difference 2.85244 against the 0.001 tolerance;
-  record: `reports/resubmission/trainnet_equivalence.md`).
-  `train_model` therefore still trains R1 with `trainNetwork`;
-  the `trainnet` path remains an alternative, not a replacement.
-- `resampleFFT` was deliberately NOT replaced by `resample`
-  (exact DFT-domain resampler; see
-  `reports/resubmission/BLOCKERS.md`, item B6).
+  `trainnet`), but the default training path stays `trainNetwork`.
+  Reason: provenance of the shipped model — R1 was trained with
+  `trainNetwork`, and the exact artifact that was reviewed and
+  measured (SHA-256 `c35c5343…010`, checked by
+  `verify_submission`) is that `trainNetwork` artifact. Switching
+  the default to `trainnet` would produce a different model and
+  require full revalidation (retraining, the 824-file evaluation,
+  live-voice/DNS/PESQ re-runs, listening evidence) before any
+  number here could be quoted for it; that cost is not justified
+  in a revision whose results are already measured on the shipped
+  artifact. (The smoke-scale equivalence check also ran and the
+  two paths were not equivalent there — max prediction difference
+  2.85244 against the 0.001 tolerance; record:
+  `reports/resubmission/trainnet_equivalence.md` — supporting
+  evidence only, not the main reason.) The `trainnet` path remains
+  an alternative for a future retraining, not a replacement.
+- `resample` **adopted**: the STOI cross-check (`stoiScore`) now
+  resamples to 10 kHz with Signal Processing Toolbox `resample`
+  (required there; it errors if the toolbox is absent — no silent
+  fallback). `resampleFFT` is kept reference-only, not used in the
+  reported or cross-check path. Reported STOI is unchanged in
+  source: Audio Toolbox `stoi` in the evaluation.
 - `dsp.STFT`/`dsp.ISTFT` streaming (reviewer suggestion, 12 Dec
   2026) was deliberately NOT adopted in this revision:
   `demo_realtime` keeps the verified `dsp.AsyncBuffer` loop with

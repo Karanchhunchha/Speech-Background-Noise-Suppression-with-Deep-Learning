@@ -1,5 +1,8 @@
 # Working-tree changes — resubmission fix pass (2 Dec 2026)
 
+
+> **Update 12 Dec 2026:** `resample` (Signal Processing Toolbox) is now ADOPTED in `src/metrics/stoiScore.m` for the 10 kHz cross-check step; `resampleFFT.m` is reference-only. Earlier NOT REPLACED/B6 text below is superseded history.
+
 This file explains the state of the working tree on branch
 `resubmission-fixes-2026-12-02` relative to the previous HEAD
 (`3f2c6c1`). The local clone intentionally starts from an older HEAD
@@ -24,11 +27,15 @@ project's own implementations:
 - `reports/metrics_by_snr.csv`
 - `reports/EVALUATION.md`
 
-The old hand-written-metric values are superseded. The current headline
-row (from `reports/metrics_summary.csv`) is: CNN (R1) SegSNR 5.25 dB,
-LSD 11.96 dB, STOI 0.917, SI-SDR 13.66 dB. The measured STOI gap to the
-noisy input is 0.003 (not the ~0.012 the review estimated, and not the
-0.001 of the old hand-written metric). `reports/metrics_by_snr.csv` is
+The old hand-written-metric values are superseded. CORRECTION
+(12 Dec 2026): the headline row published from that 2 Dec run —
+SegSNR 5.25 dB, LSD 11.96 dB, STOI 0.917, SI-SDR 13.66 dB, STOI
+gap 0.003 — was measured with the older v1 model, NOT the
+shipped R1 model as labelled at the time. Regenerated 12 Dec
+2026 with the committed R1 model, the current headline row (from
+`reports/metrics_summary.csv`) is: CNN (R1) SegSNR 5.6349 dB,
+LSD 11.905 dB, STOI 0.91894, SI-SDR 14.203 dB; STOI gap to the
+noisy input 0.001 (0.919 vs 0.920). `reports/metrics_by_snr.csv` is
 new in this pass (it did not exist at the previous HEAD); it is part of
 the same deliberate regeneration.
 

@@ -86,11 +86,15 @@ add("G4", "PASS" if not hits else "FAIL",
 ts = OUT / "test_summary.json"
 if ts.exists():
     d = json.loads(ts.read_text())
-    # Suite size is 40 since the Section 6 toolbox tests were added
-    # (was 30 before them). Karan approved updating this bound on
-    # 2026-12-03; the check itself (all pass, none incomplete, log
-    # written for the current commit) is unchanged.
-    ok = (d.get("passed") == 42 and d.get("failed") == 0 and
+    # Suite size is 45 since the 12 Dec 2026 re-review additions
+    # (was 30, then 40 after the Section 6 toolbox tests, then 42
+    # at the 3 Dec 2026 audit). Karan approved updating this bound
+    # on 2026-12-03; the check itself (all pass, none incomplete,
+    # log written for the current commit) is unchanged. Note: the
+    # committed test_summary.json still records the historical
+    # 42-test run, so G5 fails until a 45-test summary for the
+    # current commit is generated in MATLAB.
+    ok = (d.get("passed") == 45 and d.get("failed") == 0 and
           d.get("incomplete") == 0 and d.get("commit") == head())
     add("G5", "PASS" if ok else "FAIL",
         f"passed={d.get('passed')} failed={d.get('failed')} "

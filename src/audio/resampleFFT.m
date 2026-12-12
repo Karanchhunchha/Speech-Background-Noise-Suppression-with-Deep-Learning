@@ -1,9 +1,12 @@
 function y = resampleFFT(x, fsIn, fsOut)
-%RESAMPLEFFT Band-limited resampling by spectrum truncation/padding.
+%RESAMPLEFFT REFERENCE ONLY — not used in the reported path.
+%   The STOI cross-check (stoiScore) resamples to 10 kHz with the
+%   Signal Processing Toolbox resample, and reported STOI comes
+%   from Audio Toolbox stoi. This DFT-domain resampler is kept
+%   only as a reference implementation for the equivalence tests.
 %   y = RESAMPLEFFT(x, fsIn, fsOut) resamples the signal x from fsIn to
 %   fsOut by truncating or zero-padding its DFT. This is exact for
-%   band-limited signals and needs no toolbox. Its caller in this
-%   project is the STOI metric, which is defined at 10 kHz.
+%   band-limited signals and needs no toolbox.
 
     x = x(:);
     if fsIn == fsOut

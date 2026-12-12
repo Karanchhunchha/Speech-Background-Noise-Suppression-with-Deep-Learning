@@ -45,10 +45,11 @@ reviewer-facing self-check is `verify_submission()` (one command).
       until then the README test badge is static, by design
 - [ ] GitHub repository topics + social preview image
 - [ ] Publish the v1.0.0 release from `RELEASENOTES.md`
-- [ ] Collect listener-panel listening ratings
-      (`tools/make_listening_test.m`), then run
-      `tools/analyze_listening_test.m` — the listener panel is
-      still outstanding (an AI-agent panel briefly reported on
+- [x] Listener-panel listening ratings collected and analysed
+      (`tools/make_listening_test.m` / `analyze_listening_test.m`):
+      10 listeners, 250 ratings, 3 Dec 2026; pooled MOS LogMMSE
+      3.88, Noisy 3.80, SpectralSubtraction 3.76, CNN 3.56,
+      Wiener 3.50 (an AI-agent panel briefly reported on
       2 Dec 2026 was removed on 3 Dec 2026)
 - [ ] Hub submission form (registration confirmed 2026-11-27;
       solution deadline 27 March 2027)

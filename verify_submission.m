@@ -13,13 +13,19 @@ function ok = verify_submission()
 %     4. README results-table consistency with reports/
 %        metrics_summary.csv,
 %     5. a scan of the project's .m/.md files for absolute paths,
-%     6. a load check of the shipped model artifact.
+%     6. a load check of the shipped model artifact, plus a
+%        SHA-256 check of models/denoiseNet.mat against the
+%        reviewed R1 artifact hash (mismatch = FAIL).
 %   Every check prints PASS/FAIL/SKIP with its evidence and the
-%   function returns true only if nothing FAILED. Designed to finish
+%   function returns true only if nothing FAILED. The final line
+%   is "ALL CHECKS PASSED" only when zero checks were skipped and
+%   zero failed; with skips (and no failures) it is "PASSED WITH
+%   SKIPS" and lists the skipped checks. Designed to finish
 %   in a few minutes on a free cloud session.
 
     rootDir = setup();
     failures = 0;
+    skipped = {};
     fprintf('=== verify_submission: %s ===\n', rootDir);
     fprintf('MATLAB %s (%s)\n', version, version('-release'));
 
@@ -39,6 +45,7 @@ function ok = verify_submission()
         end
     else
         fprintf('SKIP  reports/required_products.txt not present.\n');
+        skipped{end + 1} = 'required-products check';
     end
 
     % 2. Test suite ----------------------------------------------------
@@ -94,6 +101,7 @@ function ok = verify_submission()
         end
     else
         fprintf('SKIP  metric reproduction (needs the dataset + committed reports).\n');
+        skipped{end + 1} = 'metric reproduction';
     end
 
     % 4. README table consistency --------------------------------------
@@ -112,6 +120,7 @@ function ok = verify_submission()
         end
     else
         fprintf('SKIP  README results markers not found.\n');
+        skipped{end + 1} = 'README results-table check';
     end
 
     % 5. Absolute-path scan --------------------------------------------
@@ -141,6 +150,27 @@ function ok = verify_submission()
     end
 
     % 6. Model artifact -------------------------------------------------
+    % SHA-256 of the reviewed R1 artifact. A different file here
+    % (e.g. a stale local model) must fail loudly, not silently
+    % produce numbers that do not match the published ones.
+    expectedModelSha256 = ...
+        'c35c5343b22ca04e079b0547513cf06bf6e80b64321ffc16c760f6e9e41db010';
+    modelFile = fullfile(rootDir, 'models', 'denoiseNet.mat');
+    try
+        actualModelSha256 = sha256OfFile(modelFile);
+        if strcmp(actualModelSha256, expectedModelSha256)
+            fprintf('PASS  shipped model SHA-256 matches reviewed R1 (%s)\n', ...
+                actualModelSha256);
+        else
+            fprintf(['FAIL  shipped model SHA-256 MISMATCH for %s\n' ...
+                     '      expected %s\n      actual   %s\n'], ...
+                modelFile, expectedModelSha256, actualModelSha256);
+            failures = failures + 1;
+        end
+    catch ME
+        fprintf('FAIL  shipped model SHA-256 could not be computed: %s\n', ME.message);
+        failures = failures + 1;
+    end
     try
         model = loadDenoiseModel(fullfile(rootDir, 'models', 'denoiseNet.mat'));
         if isfield(model, 'net') && isfield(model, 'mu')
@@ -155,10 +185,36 @@ function ok = verify_submission()
     end
 
     ok = failures == 0;
-    if ok
-        fprintf('=== verify_submission: ALL CHECKS PASSED ===\n');
-    else
+    if failures > 0
         fprintf('=== verify_submission: %d CHECK(S) FAILED ===\n', failures);
+        if ~isempty(skipped)
+            fprintf('    also skipped: %s\n', strjoin(skipped, '; '));
+        end
+    elseif ~isempty(skipped)
+        fprintf('=== verify_submission: PASSED WITH SKIPS (%d skipped: %s) ===\n', ...
+            numel(skipped), strjoin(skipped, '; '));
+    else
+        fprintf('=== verify_submission: ALL CHECKS PASSED ===\n');
     end
+end
+
+function hex = sha256OfFile(file)
+%SHA256OFFILE SHA-256 of a file via the Java MessageDigest API.
+%   Same implementation as download_data.m's local helper.
+    md = java.security.MessageDigest.getInstance('SHA-256');
+    fid = fopen(file, 'r');
+    if fid < 0
+        error('verify_submission:ReadFailed', 'Cannot open %s.', file);
+    end
+    cleaner = onCleanup(@() fclose(fid));
+    while ~feof(fid)
+        chunk = fread(fid, 1024 * 1024, '*uint8');
+        if ~isempty(chunk)
+            md.update(chunk);
+        end
+    end
+    digest = typecast(md.digest(), 'uint8');
+    hex = lower(reshape(dec2hex(digest, 2)', 1, []));
+    clear cleaner;
 end
 
