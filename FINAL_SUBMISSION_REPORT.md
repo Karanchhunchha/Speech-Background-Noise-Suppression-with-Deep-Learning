@@ -346,3 +346,19 @@ filled sheet). The final audit run on commit `495f4e5` —
 incomplete** and `verify_submission` **ALL CHECKS PASSED**; the
 project's own `analyze_listening_test` reproduces the committed
 MOS table exactly (see `reports/resubmission/audit_diary_495f4e5.txt`).
+
+---
+
+**Final addendum (12 Dec 2026, second re-review):** this addendum
+supersedes earlier test counts and STOI-gap figures above. The
+blank listening template and evidence files are committed; all CNN
+results were regenerated with the shipped R1 model
+(SHA-256 c35c5343…010): SegSNR 5.6349 / LSD 11.905 / STOI 0.91894 /
+SI-SDR 14.203 on 824 files, matching the reviewer's measurement.
+STOI gap to noisy input: 0.001 (0.919 vs 0.920). Verified in
+MATLAB Online R2026b: `main()` finished end to end, suite
+**45 passed / 0 failed / 0 incomplete**, `verify_submission()`
+**ALL CHECKS PASSED**. Deferred with reasons in RELEASENOTES:
+trainnet default, dsp.STFT streaming, resample swap. Live-voice /
+DNS / PESQ re-runs pending (audio not committed), marked as such
+in the README; no results fabricated.

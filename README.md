@@ -36,7 +36,7 @@ generated from `reports/metrics_summary.csv` by
 ![Results chart](reports/results_chart.png)
 
 *Generated from the same CSV by `tools/make_results_chart.m` — all
-five methods, including LogMMSE, are in the chart.
+six methods, including LogMMSE and EnhanceSpeechPretrained, are in the chart.
 Full report: `reports/EVALUATION.md`. Per-SNR breakdown:
 `reports/metrics_by_snr.csv`. The CNN improves segmental SNR by
 **+4.12 dB** over the noisy input and SI-SDR by **+5.76 dB**; its
@@ -46,6 +46,25 @@ metrics) is nearly closed, at a small
 segmental-SNR cost against that model (5.88 dB). Both models'
 numbers are on record: see
 [model selection](#how-the-shipped-model-was-chosen).* 
+
+### How to read these metrics
+
+| Metric | What it measures | Better |
+|---|---|---|
+| **SegSNR** (segmental SNR, dB) | Signal-to-noise ratio averaged over short frames; how much noise energy was removed relative to the clean reference | Higher |
+| **LSD** (log-spectral distance, dB) | Distance between the enhanced and clean log-magnitude spectra; spectral distortion introduced | Lower |
+| **STOI** (short-time objective intelligibility, 0–1) | Predicted speech intelligibility (Audio Toolbox `stoi`) | Higher |
+| **SI-SDR** (scale-invariant signal-to-distortion ratio, dB) | Waveform fidelity to the clean reference, ignoring overall gain (Audio Toolbox `sisnr`) | Higher |
+| **MOS** (mean opinion score, 1–5) | Human listeners' average quality rating in the blinded listening test below | Higher |
+
+The CNN predicts an **ideal ratio mask (IRM)**: for each
+time–frequency bin, the fraction of the noisy magnitude that is
+speech. At inference the mask is **softened** — floored at 0.10
+(never fully muting a bin) and raised to exponent 0.7 — an
+operating point chosen on held-out validation speakers to trade a
+little noise removal for less speech distortion. The enhanced
+magnitude is resynthesised with the **noisy phase** (the original
+recording's phase), the standard choice for mask-based systems.
 
 ## Hear it
 
@@ -73,6 +92,8 @@ by the CNN. Regenerate everything with `demo_denoise()`.*
 - [How the shipped model was chosen](#how-the-shipped-model-was-chosen)
 - [Repository layout](#repository-layout)
 - [Literature](#literature)
+- [Shipped model card](#shipped-model-card)
+- [Reviewer FAQ](#reviewer-faq)
 - [Limitations, stated plainly](#limitations-stated-plainly)
 - [Verify it yourself](#verify-it-yourself)
 - [AI assistance](#ai-assistance)
@@ -103,6 +124,18 @@ verify_submission()
 Each stage also runs on its own: `run_all_tests()`,
 `demo_denoise()`, `demo_realtime()`, `download_data()`,
 `train_model()`, `evaluate_models()`.
+
+**What to expect on a fresh clone (no downloads):** `main()` runs
+the 45-test suite on the committed 8 sample pairs, regenerates the
+demo audio/spectrograms, evaluates those 8 pairs (writing to
+`reports/sample/`, never touching the committed 824-file reports),
+and ends with `MAIN: pipeline finished (stage: all).` Verified
+12 Dec 2026 in MATLAB Online R2026b: 45 passed / 0 failed /
+0 incomplete, and `verify_submission()` printed
+`ALL CHECKS PASSED`. The full 824-file evaluation needs
+`download_data()` first and takes roughly half an hour on a
+MATLAB Online CPU; `main('Full', true)` additionally retrains
+and is the slow path (hours, not minutes).
 
 ## How it works
 
@@ -141,10 +174,11 @@ flowchart LR
 
 ## Toolboxes
 
-Three toolboxes are required: Deep Learning for the model, Audio
+Four toolboxes are required: Deep Learning for the model, Audio
 Toolbox for the reported STOI/SI-SDR metrics and the file
-listing, and Signal Processing Toolbox for the STFT/ISTFT
-delegation. A machine-generated product list is in
+listing, Signal Processing Toolbox for the STFT/ISTFT
+delegation, and DSP System Toolbox for the streaming buffer in
+the real-time demo. A machine-generated product list is in
 [`reports/required_products.txt`](reports/required_products.txt);
 the item-by-item toolbox record is in
 `reports/resubmission/TOOLBOX_USAGE.md`.
@@ -154,6 +188,7 @@ the item-by-item toolbox record is in
 | [Deep Learning Toolbox](https://www.mathworks.com/help/deeplearning/) | CNN definition, training, mask inference (`trainNetwork`, `predict`) | `src/dl/` |
 | [Audio Toolbox](https://www.mathworks.com/help/audio/) | **Reported** STOI and SI-SDR: `stoi(processed, reference, fs)` and `sisnr(processed, reference)` in the evaluation. If these functions are unavailable the evaluation errors loudly — there is no silent fallback. Also the file-listing path: `listPairs` lists the data and evaluation files with `audioDatastore` | `evaluate_models.m`, `tools/evaluate_dns.m`, `src/data/listPairs.m`, `tools/audioToolboxCrossCheck.m` |
 | [Signal Processing Toolbox](https://www.mathworks.com/help/signal/) | STFT/ISTFT delegation: `stftFrames`/`istftFrames` call toolbox `stft`/`istft` and `hannPeriodic` calls `hann`. Equivalence to the legacy hand-written implementations is verified to ≤ 1e-6 by `tests/testToolboxEquivalence.m`; `tests/test_ToolboxCrossCheck.m` cross-checks against toolbox `stft` directly | `src/audio/`, `tests/` |
+| [DSP System Toolbox](https://www.mathworks.com/help/dsp/) | Streaming buffer (`dsp.AsyncBuffer`) for the frame-by-frame real-time demo | `demo_realtime.m` |
 | Base MATLAB | Baselines, SegSNR/LSD, the DFT-domain resampler (`resampleFFT`), and the STOI/SI-SDR cross-check implementations (`stoiScore`/`sisdrDb`, kept for the tests — not the reported values) | `src/baselines/`, `src/metrics/`, `src/audio/` |
 
 ## Data — and why not DNS
@@ -193,11 +228,12 @@ cross-corpus bullet under Evaluation.
   committed 824-file table is from the Dec 2026 re-evaluation
   with the toolbox metrics (MATLAB Online, R2026b), regenerated
   from that run with `tools/update_readme_results.m`, not edited
-  by hand. In the final verification battery (2 Dec 2026)
-  `verify_submission()`'s checks against this table — the
-  README-table-vs-CSV check and the 8-file metric-reproduction
-  step — passed (worst 0.00 of tolerance); the current run
-  record is `reports/resubmission/verify_log.txt`.
+  by hand. On 12 Dec 2026 the table was regenerated with the
+  committed R1 model (CNN 5.6349 / 11.905 / 0.91894 / 14.203,
+  matching the reviewer's independent measurement), `main()`
+  finished end to end, the suite passed 45/45, and
+  `verify_submission()` printed `ALL CHECKS PASSED` including
+  the README-table-vs-CSV and 8-file reproduction checks.
 - **Breakdowns** — per-SNR results in `reports/metrics_by_snr.csv`
   (each file's mixture SNR is measured from its clean reference and
   bucketed to the corpus's nominal levels). A per-noise-type
@@ -248,9 +284,9 @@ collection is organised as follows (full instructions:
   `Clip`, `Listener`, `Rating_1_to_5`), rating every clip from
   1 (bad) to 5 (excellent) without knowing which method produced
   it.
-- `tools/analyze_listening_test.m` then summarises the real
-  ratings per method (mean opinion score + 95% CI), and the
-  summary will be committed as `reports/listening_test_results.csv`
+- `tools/analyze_listening_test.m` summarises the real
+  ratings per method (mean opinion score + 95% CI); the
+  summary is committed as `reports/listening_test_results.csv`
   with the filled rating sheet and the answer key.
 
 **Status: collected (3 Dec 2026).** Ten listeners each rated
@@ -326,7 +362,10 @@ MATLAB Online load, so the CSV is the record of that run, not a
 guarantee for the next one.
 
 Every method measured is far inside the real-time budget
-(CNN real-time factor 0.108). One honest caveat: the CNN consumes 64-frame
+(CNN real-time factor 0.108 in that run; a 12 Dec 2026 re-run of
+`demo_realtime()` with the committed R1 model measured CNN mean
+36.94 ms, P95 193.16 ms, RTF 0.144 — still inside the 256 ms
+budget; MATLAB Online timings vary with load). One honest caveat: the CNN consumes 64-frame
 segments, so it carries **≈ 1.02 s of algorithmic look-ahead** —
 fast enough for real time, not causal. Details:
 `reports/realtime_results.csv`.
@@ -358,7 +397,7 @@ frozen in `reports/baseline_v1.csv` for the before/after record.
 | `src/metrics/` | SegSNR, LSD, and the STOI/SI-SDR cross-check implementations (reported STOI/SI-SDR come from Audio Toolbox `stoi`/`sisnr`) |
 | `src/baselines/` | Spectral subtraction, decision-directed Wiener |
 | `src/dl/` | IRM target, network, model loader, inference |
-| `tests/` | Unit + integration tests (42 test methods), incl. the toolbox equivalence and cross-check tests |
+| `tests/` | Unit + integration tests (45 test methods), incl. the toolbox equivalence and cross-check tests |
 | `tools/` | Ablation, listening-test and reporting utilities |
 | `reports/` | Generated metrics, evaluation report, ablation log |
 
@@ -402,6 +441,45 @@ The brief's suggested readings, and what each one contributed here:
 Classical roots: Boll (1979) on spectral subtraction; Ephraim &
 Malah (1984) on MMSE spectral estimation; Taal et al. (2011) for
 STOI; Valentini-Botinhao et al. (2016) for the corpus.
+
+## Shipped model card
+
+| Item | Value |
+|---|---|
+| File | `models/denoiseNet.mat` (model **R1**) |
+| SHA-256 | `c35c5343b22ca04e079b0547513cf06bf6e80b64321ffc16c760f6e9e41db010` |
+| Architecture | 5-layer fully convolutional CNN, ~24k parameters, 257 × 64 log-magnitude input, IRM output |
+| Training | 1,600 utterances / 9,600 patches, 16 epochs, validation speakers p236 + p254 excluded |
+| Inference | Mask floor 0.10, exponent 0.7, noisy-phase resynthesis |
+| Headline result | SegSNR 5.63 / LSD 11.90 / STOI 0.919 / SI-SDR 14.20 (824 files) |
+| Retraining | `train_model()` defaults match this configuration and save to `models/denoiseNet_retrained.mat` — a retrain never silently replaces the shipped file |
+
+An earlier model (v1) produced different numbers; the correction
+record is in `RELEASENOTES.md`. Every CNN number in this README
+comes from the R1 file above.
+
+## Reviewer FAQ
+
+- **Does `main()` work on a fresh clone?** Yes — sample data is
+  committed, no download needed, and it ends with
+  `MAIN: pipeline finished`. Sample/subset evaluations write to
+  `reports/sample/` / `reports/subset/` and cannot overwrite the
+  committed 824-file reports.
+- **Why is CNN STOI (0.919) below noisy (0.920)?** Masking trades
+  a little intelligibility for large SegSNR/SI-SDR gains; the
+  operating point was chosen on held-out speakers to minimise
+  that gap (0.001). It is reported, not hidden.
+- **Why doesn't the CNN win the listening test?** Ten listeners
+  rated all methods closely (MOS 3.50–3.88, overlapping CIs);
+  LogMMSE scored highest. Ratings are reported exactly as
+  collected.
+- **Why VoiceBank-DEMAND, not DNS?** See
+  [Data](#data--and-why-not-dns) — reproducibility at reviewer
+  scale, plus a DNS cross-corpus check.
+- **Which results can't be regenerated from a fresh clone?**
+  Live-voice, DNS and PESQ tables (audio not committed) are
+  marked re-run pending where they appear; everything else
+  regenerates from committed code + `download_data()`.
 
 ## Limitations, stated plainly
 
