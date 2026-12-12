@@ -47,11 +47,13 @@
   CNN 3.56, Wiener 3.50 — the CNN is not top subjectively,
   plausibly because its masking artifacts are audible despite
   its objective gains.
-- Test suite: 45 test methods, verified 12 Dec 2026 in MATLAB
-  Online (45 passed / 0 failed / 0 incomplete, `main()` finished,
-  `verify_submission()` ALL CHECKS PASSED). Historically it stood
+- Test suite: 48 test methods, verified 12 Dec 2026 in MATLAB
+  Online on a fresh clone (commit `93e1e9d`: 48 passed / 0 failed
+  / 0 incomplete, `main()` printed `MAIN: pipeline finished`,
+  `verify_submission()` VERDICT READY). Historically it stood
   at 30 tests for the pre-Section-6 verification (2 Dec 2026),
-  then 40, then 42 at the 3 Dec audit
+  then 40, then 42 at the 3 Dec audit, then 45 earlier on
+  12 Dec 2026 before the trainnet/streaming tests were added
   (`reports/resubmission/test_summary.json` records that 42-test
   run). Reviewer self-check: `verify_submission()`.
 
@@ -90,8 +92,8 @@
   R2026b):** full 824-file re-evaluation with the Audio Toolbox
   metrics above; test suite 30 passed / 0 failed / 0 incomplete
   (the suite stood at 30 tests for that pre-Section-6
-  verification; it has since grown to 45 test methods, verified
-  12 Dec 2026 — `reports/resubmission/test_summary.json` records
+  verification; it has since grown to 48 test methods, verified
+  12 Dec 2026 (fresh clone, commit `93e1e9d`) — `reports/resubmission/test_summary.json` records
   the historical 42-test audit run of 3 Dec 2026);
   `verify_submission()` ALL CHECKS PASSED after the merge
   (metric reproduction worst deviation 0.00 of tolerance; the
@@ -163,15 +165,19 @@ HEAD scheduled. The item-by-item record is in
   frame-by-frame stateful through `StreamingDenoiser`
   (`src/dl/StreamingDenoiser.m`), keeping the `dsp.AsyncBuffer`
   chunk delivery, with a clear warning + offline fallback if the
-  DSP System Toolbox objects are unavailable. **PLACEHOLDER:**
-  latency/RTF must be re-measured on this path; previously
-  reported real-time numbers were measured pre-streaming and are
-  labelled as such — no streaming number is claimed yet.
+  DSP System Toolbox objects are unavailable. Streaming latency
+  measured 12 Dec 2026 in MATLAB Online (fresh clone, commit
+  `93e1e9d`, `UsingDsp=1` confirmed): CNN mean 8.3973 ms,
+  P95 42.254 ms, RTF 0.032802 against the 256 ms chunk budget;
+  previously reported real-time numbers were measured
+  pre-streaming and are labelled as such.
 - With `resample` adopted earlier the same day, **all reviewer
   suggestions from the 12 Dec 2026 review are now adopted**;
   nothing remains deferred. Suite grew 45 -> 48 test methods
   (trainnet construction/smoke, streaming round-trip, streaming
-  denoiser construction) — re-verification run pending.
+  denoiser construction) — verified 12 Dec 2026 on a fresh
+  clone (commit `93e1e9d`): 48 passed / 0 failed, `main()`
+  pipeline finished, `verify_submission()` VERDICT READY.
 
 ## Earlier
 

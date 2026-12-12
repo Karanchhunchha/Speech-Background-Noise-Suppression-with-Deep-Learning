@@ -8,7 +8,8 @@
 re-verified 2 December 2026 (824-file re-evaluation with the
 Audio Toolbox `stoi`/`sisnr` — see the review-round addendum);
 current state re-verified 12 December 2026 (R1 results regenerated,
-45/45 tests, `verify_submission()` ALL CHECKS PASSED — see the
+48/48 tests on a fresh clone (commit `93e1e9d`), `main()`
+pipeline finished, `verify_submission()` VERDICT READY — see the
 final addendum)
 
 ## What the brief asked for, and what was delivered
@@ -72,9 +73,12 @@ default so it never silently overwrites the shipped artifact.
 
 ## Test suite
 
-`run_all_tests()` in MATLAB Online (R2026b): **45 tests** in the
-suite (latest verification 12 Dec 2026: 45 passed / 0 failed /
-0 incomplete; the suite stood at 30 tests for the first-submission
+`run_all_tests()` in MATLAB Online (R2026b): **48 tests** in the
+suite (latest verification 12 Dec 2026, fresh clone commit
+`93e1e9d`: 48 passed / 0 failed / 0 incomplete, `main()` pipeline
+finished, `verify_submission()` VERDICT READY; the suite stood
+at 45 tests earlier on 12 Dec 2026 and 30 tests for the
+first-submission
 and 2 Dec 2026 verifications recorded in the addenda below). The suite covers the STFT/ISTFT round trip, all three
 metrics, both baselines, the IRM target, the network definition,
 inference on a real sample pair (including the short-file padding
@@ -112,7 +116,7 @@ documented in the `stoiScore` header.
 ## Reproduction
 
 ```matlab
-ok = run_all_tests()          % 45 tests on sample data, no downloads
+ok = run_all_tests()          % 48 tests on sample data, no downloads
 demo_denoise()                % listening demo on committed samples
 download_data()               % full corpus (test 824 + base train 800 pairs)
 download_data('ExtraTrainShards', 1)  % R1 training speakers
@@ -211,7 +215,8 @@ CNN 5.63 / 11.90 / 0.919 / 14.20, regenerated 12 Dec 2026 with the committed R1 
   `trainNetwork` note stands.
 - The headline results table and test count at the top of this
   report were updated in the Dec 2026 review round to the R1
-  numbers above (45 tests as of 12 Dec 2026; 30 at the 2 Dec
+  numbers above (48 tests as of 12 Dec 2026 fresh-clone
+  verification, commit `93e1e9d`; 45 earlier that day; 30 at the 2 Dec
   round); the original first-submission
   sections below the headline are kept as the historical record
   and are superseded by the addenda where they conflict.
@@ -360,8 +365,10 @@ MATLAB Online (R2026b) against commit `0ae7f08`:
   retrain under the new default would need its own evaluation.
 - **dsp.STFT/dsp.ISTFT streaming adopted (12 Dec 2026).**
   `demo_realtime` CNN path is frame-by-frame stateful via
-  `StreamingDenoiser`; latency/RTF re-measurement pending
-  (placeholder — pre-streaming numbers labelled as such).
+  `StreamingDenoiser`; streaming latency measured 12 Dec 2026
+  (fresh clone, commit `93e1e9d`, `UsingDsp=1`): CNN mean
+  8.3973 ms, P95 42.254 ms, RTF 0.032802 vs the 256 ms budget;
+  pre-streaming numbers labelled as such.
 - **Live voice test (out of sample).** The shipped model and the
   baselines were run on 15 unseen sentences mixed with real
   DEMAND noise at 0/5/10 dB, scored with the Audio Toolbox
@@ -381,7 +388,7 @@ MATLAB Online (R2026b) against commit `0ae7f08`:
   SegSNR (8.13 vs 7.89 dB) — `reports/dns_metrics_summary.csv`.
 
 **Final audit addendum (3 Dec 2026, later; suite since grown to
-45 test methods, verified 12 Dec 2026 — see final addendum):**
+48 test methods, verified 12 Dec 2026 — see final addendum):**
 at that audit the suite had grown to 42 test methods (two
 listening-analysis regression tests added after the audit found
 the analysis tool errored on a filled sheet). That audit run on
@@ -400,12 +407,14 @@ results were regenerated with the shipped R1 model
 (SHA-256 c35c5343…010): SegSNR 5.6349 / LSD 11.905 / STOI 0.91894 /
 SI-SDR 14.203 on 824 files, matching the reviewer's measurement.
 STOI gap to noisy input: 0.001 (0.919 vs 0.920). Verified in
-MATLAB Online R2026b: `main()` finished end to end, suite
-**45 passed / 0 failed / 0 incomplete**, `verify_submission()`
-**ALL CHECKS PASSED**. All reviewer suggestions are now **adopted** (12 Dec 2026):
+MATLAB Online R2026b (fresh clone, commit `93e1e9d`): `main()`
+finished end to end (`MAIN: pipeline finished`), suite
+**48 passed / 0 failed / 0 incomplete**, `verify_submission()`
+**VERDICT READY**. All reviewer suggestions are now **adopted** (12 Dec 2026):
 trainnet is the default training path, dsp.STFT/dsp.ISTFT
-streaming is implemented in the real-time demo (RTF
-re-measurement pending), and the `resample` swap is adopted:
+streaming is implemented in the real-time demo (measured:
+CNN mean 8.3973 ms, P95 42.254 ms, RTF 0.032802, `UsingDsp=1`),
+and the `resample` swap is adopted:
 `stoiScore`'s 10 kHz step uses Signal Processing Toolbox
 `resample`; `resampleFFT` is reference-only. Live-voice
 and DNS were re-run 12 Dec 2026 with the committed R1 model

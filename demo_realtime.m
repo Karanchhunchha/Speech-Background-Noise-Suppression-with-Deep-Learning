@@ -27,10 +27,12 @@ function results = demo_realtime(varargin)
 %   System Toolbox objects are unavailable the demo warns clearly
 %   and falls back to per-chunk offline enhancement — it never
 %   claims streaming-object timings it did not measure.
-%   PLACEHOLDER (12 Dec 2026): latency/RTF must be re-measured with
-%   this streaming path before any number is quoted for it; the
-%   previously reported table was measured on the pre-streaming
-%   code and is labelled as such in the README.
+%   Streaming latency measured 12 Dec 2026 in MATLAB Online
+%   (fresh clone, commit 93e1e9d, UsingDsp=1 confirmed): CNN
+%   mean 8.3973 ms, P95 42.254 ms, RTF 0.032802 against the
+%   256 ms chunk budget. The previously reported table was
+%   measured on the pre-streaming code and is labelled as such
+%   in the README.
 %
 %   Options: 'ChunkSamples' (default 4096 = 256 ms), 'MaxChunks'
 %   (default 40), 'FileIndex' (which test pair, default 1).
