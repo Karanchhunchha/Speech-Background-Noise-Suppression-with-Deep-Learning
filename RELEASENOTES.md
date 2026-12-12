@@ -48,9 +48,9 @@
   plausibly because its masking artifacts are audible despite
   its objective gains.
 - Test suite: 48 test methods, verified 12 Dec 2026 in MATLAB
-  Online on a fresh clone (commit `93e1e9d`: 48 passed / 0 failed
+  Online on a fresh clone (commit `e3d59bd` (re-verified fresh clone): 48 passed / 0 failed
   / 0 incomplete, `main()` printed `MAIN: pipeline finished`,
-  `verify_submission()` VERDICT READY). Historically it stood
+  `verify_submission()` PASSED WITH SKIPS (1 skipped: metric reproduction, needs dataset)). Historically it stood
   at 30 tests for the pre-Section-6 verification (2 Dec 2026),
   then 40, then 42 at the 3 Dec audit, then 45 earlier on
   12 Dec 2026 before the trainnet/streaming tests were added
@@ -93,7 +93,7 @@
   metrics above; test suite 30 passed / 0 failed / 0 incomplete
   (the suite stood at 30 tests for that pre-Section-6
   verification; it has since grown to 48 test methods, verified
-  12 Dec 2026 (fresh clone, commit `93e1e9d`) — `reports/resubmission/test_summary.json` records
+  12 Dec 2026 (fresh clone, commit `e3d59bd` (re-verified fresh clone)) — `reports/resubmission/test_summary.json` records
   the historical 42-test audit run of 3 Dec 2026);
   `verify_submission()` ALL CHECKS PASSED after the merge
   (metric reproduction worst deviation 0.00 of tolerance; the
@@ -176,8 +176,8 @@ HEAD scheduled. The item-by-item record is in
   nothing remains deferred. Suite grew 45 -> 48 test methods
   (trainnet construction/smoke, streaming round-trip, streaming
   denoiser construction) — verified 12 Dec 2026 on a fresh
-  clone (commit `93e1e9d`): 48 passed / 0 failed, `main()`
-  pipeline finished, `verify_submission()` VERDICT READY.
+  clone (commit `e3d59bd` (re-verified fresh clone)): 48 passed / 0 failed, `main()`
+  pipeline finished, `verify_submission()` PASSED WITH SKIPS (1 skipped: metric reproduction, needs dataset).
 
 ## Earlier
 

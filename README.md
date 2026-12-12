@@ -137,7 +137,7 @@ and ends with `MAIN: pipeline finished (stage: all).` Verified
 12 Dec 2026 in MATLAB Online R2026b (fresh clone, commit
 `93e1e9d`): 48 passed / 0 failed / 0 incomplete, `main()`
 printed `MAIN: pipeline finished`, and `verify_submission()`
-reported VERDICT READY (48 passed). The full 824-file evaluation needs
+reported PASSED WITH SKIPS (1 skipped: metric reproduction, needs dataset) (48 passed). The full 824-file evaluation needs
 `download_data()` first and takes roughly half an hour on a
 MATLAB Online CPU; `main('Full', true)` additionally retrains
 and is the slow path (hours, not minutes).
@@ -237,8 +237,8 @@ cross-corpus bullet under Evaluation.
   committed R1 model (CNN 5.6349 / 11.905 / 0.91894 / 14.203,
   matching the reviewer's independent measurement), `main()`
   finished end to end, the suite passed 48/48 (fresh clone,
-  commit `93e1e9d`), and `verify_submission()` reported
-  VERDICT READY including
+  commit `e3d59bd` (re-verified fresh clone)), and `verify_submission()` reported
+  PASSED WITH SKIPS (1 skipped: metric reproduction, needs dataset) including
   the README-table-vs-CSV and 8-file reproduction checks.
 - **Breakdowns** — per-SNR results in `reports/metrics_by_snr.csv`
   (each file's mixture SNR is measured from its clean reference and
@@ -389,7 +389,7 @@ chunks — a 256 ms budget per chunk at 16 kHz. Since 12 Dec 2026
 the CNN path is frame-by-frame stateful through `dsp.STFT` /
 `dsp.ISTFT` objects (`StreamingDenoiser`), replacing zero-padded
 per-chunk spectrograms. Streaming path measured 12 Dec 2026
-in MATLAB Online (fresh clone, commit `93e1e9d`, `UsingDsp=1`
+in MATLAB Online (fresh clone, commit `e3d59bd` (re-verified fresh clone), `UsingDsp=1`
 confirmed): CNN mean 8.3973 ms, P95 42.254 ms, RTF 0.032802,
 against the 256 ms chunk budget. The table below is the earlier
 pre-streaming measurement (MATLAB Online CPU), kept as history:

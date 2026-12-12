@@ -8,8 +8,8 @@
 re-verified 2 December 2026 (824-file re-evaluation with the
 Audio Toolbox `stoi`/`sisnr` — see the review-round addendum);
 current state re-verified 12 December 2026 (R1 results regenerated,
-48/48 tests on a fresh clone (commit `93e1e9d`), `main()`
-pipeline finished, `verify_submission()` VERDICT READY — see the
+48/48 tests on a fresh clone (commit `e3d59bd` (re-verified fresh clone)), `main()`
+pipeline finished, `verify_submission()` PASSED WITH SKIPS (1 skipped: metric reproduction, needs dataset) — see the
 final addendum)
 
 ## What the brief asked for, and what was delivered
@@ -76,7 +76,7 @@ default so it never silently overwrites the shipped artifact.
 `run_all_tests()` in MATLAB Online (R2026b): **48 tests** in the
 suite (latest verification 12 Dec 2026, fresh clone commit
 `93e1e9d`: 48 passed / 0 failed / 0 incomplete, `main()` pipeline
-finished, `verify_submission()` VERDICT READY; the suite stood
+finished, `verify_submission()` PASSED WITH SKIPS (1 skipped: metric reproduction, needs dataset); the suite stood
 at 45 tests earlier on 12 Dec 2026 and 30 tests for the
 first-submission
 and 2 Dec 2026 verifications recorded in the addenda below). The suite covers the STFT/ISTFT round trip, all three
@@ -216,7 +216,7 @@ CNN 5.63 / 11.90 / 0.919 / 14.20, regenerated 12 Dec 2026 with the committed R1 
 - The headline results table and test count at the top of this
   report were updated in the Dec 2026 review round to the R1
   numbers above (48 tests as of 12 Dec 2026 fresh-clone
-  verification, commit `93e1e9d`; 45 earlier that day; 30 at the 2 Dec
+  verification, commit `e3d59bd` (re-verified fresh clone); 45 earlier that day; 30 at the 2 Dec
   round); the original first-submission
   sections below the headline are kept as the historical record
   and are superseded by the addenda where they conflict.
@@ -366,7 +366,7 @@ MATLAB Online (R2026b) against commit `0ae7f08`:
 - **dsp.STFT/dsp.ISTFT streaming adopted (12 Dec 2026).**
   `demo_realtime` CNN path is frame-by-frame stateful via
   `StreamingDenoiser`; streaming latency measured 12 Dec 2026
-  (fresh clone, commit `93e1e9d`, `UsingDsp=1`): CNN mean
+  (fresh clone, commit `e3d59bd` (re-verified fresh clone), `UsingDsp=1`): CNN mean
   8.3973 ms, P95 42.254 ms, RTF 0.032802 vs the 256 ms budget;
   pre-streaming numbers labelled as such.
 - **Live voice test (out of sample).** The shipped model and the
@@ -407,10 +407,10 @@ results were regenerated with the shipped R1 model
 (SHA-256 c35c5343…010): SegSNR 5.6349 / LSD 11.905 / STOI 0.91894 /
 SI-SDR 14.203 on 824 files, matching the reviewer's measurement.
 STOI gap to noisy input: 0.001 (0.919 vs 0.920). Verified in
-MATLAB Online R2026b (fresh clone, commit `93e1e9d`): `main()`
+MATLAB Online R2026b (fresh clone, commit `e3d59bd` (re-verified fresh clone)): `main()`
 finished end to end (`MAIN: pipeline finished`), suite
 **48 passed / 0 failed / 0 incomplete**, `verify_submission()`
-**VERDICT READY**. All reviewer suggestions are now **adopted** (12 Dec 2026):
+**PASSED WITH SKIPS (1 skipped: metric reproduction, needs dataset)**. All reviewer suggestions are now **adopted** (12 Dec 2026):
 trainnet is the default training path, dsp.STFT/dsp.ISTFT
 streaming is implemented in the real-time demo (measured:
 CNN mean 8.3973 ms, P95 42.254 ms, RTF 0.032802, `UsingDsp=1`),

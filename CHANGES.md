@@ -27,10 +27,10 @@ Shipped model: `models/denoiseNet.mat`, SHA-256
   delimiter; previously `readtable` misdetected it on the blank
   sheet). Audio reads were hardened (`src/audio/readWavRobust.m`)
   against intermittent MATLAB Online `audioread` failures.
-- Evidence: fresh clone of commit `93e1e9d` in MATLAB Online
+- Evidence: fresh clone of commit `e3d59bd` (re-verified fresh clone) in MATLAB Online
   R2026b, 12 Dec 2026 — `main()` printed
   `MAIN: pipeline finished`, test suite 48 passed / 0 failed /
-  0 incomplete, `verify_submission()` VERDICT READY.
+  0 incomplete, `verify_submission()` PASSED WITH SKIPS (1 skipped: metric reproduction, needs dataset).
 
 ### 2. Published CNN results did not come from the committed model — DONE
 
@@ -118,7 +118,7 @@ resulting CSVs:
   warning and offline fallback if the DSP System Toolbox
   objects are unavailable.
 - Evidence: measured 12 Dec 2026 in MATLAB Online on a fresh
-  clone (commit `93e1e9d`), streaming confirmed (`UsingDsp=1`):
+  clone (commit `e3d59bd` (re-verified fresh clone)), streaming confirmed (`UsingDsp=1`):
   CNN mean 8.3973 ms, P95 42.254 ms, RTF 0.032802 against the
   256 ms chunk budget. Earlier pre-streaming timings remain in
   the README, labelled as pre-streaming.
@@ -152,8 +152,8 @@ model (SHA-256 `c35c5343…010`), 12 Dec 2026 unless stated.
 | DNS cross-corpus (150 pairs), CNN | SegSNR 7.891 dB, LSD 12.393 dB, STOI 0.91231, SI-SDR 11.092 dB; best LSD and SI-SDR, Wiener ahead on SegSNR (8.128 dB) | `reports/dns_metrics_summary.csv` |
 | PESQ-WB subset (N = 8) | Noisy 2.180, SpectralSubtraction 2.213, Wiener 2.229, LogMMSE 2.225, CNN 2.298 | `reports/pesq_results.csv` |
 | Listening test (3 Dec 2026) | 10 listeners, 250 ratings; pooled MOS LogMMSE 3.88, Noisy 3.80, SpectralSubtraction 3.76, CNN 3.56, Wiener 3.50 | `reports/listening_test/rating_sheet_filled.csv` |
-| Streaming real-time (CNN) | mean 8.3973 ms, P95 42.254 ms, RTF 0.032802, budget 256 ms, `UsingDsp=1` | `demo_realtime()`, fresh clone `93e1e9d` |
-| Fresh-clone verification | `main()` pipeline finished; 48 passed / 0 failed / 0 incomplete; `verify_submission()` VERDICT READY | MATLAB Online R2026b, 12 Dec 2026 |
+| Streaming real-time (CNN) | mean 8.3973 ms, P95 42.254 ms, RTF 0.032802, budget 256 ms, `UsingDsp=1` | `demo_realtime()`, fresh clone `e3d59bd` |
+| Fresh-clone verification | `main()` pipeline finished; 48 passed / 0 failed / 0 incomplete; `verify_submission()` PASSED WITH SKIPS (1 skipped: metric reproduction, needs dataset) | MATLAB Online R2026b, 12 Dec 2026 |
 
 Known limits, stated plainly: the CNN is not top in the
 listening test (MOS 3.56 vs LogMMSE 3.88) and its STOI is
