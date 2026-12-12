@@ -189,10 +189,10 @@ the item-by-item toolbox record is in
 
 | Toolbox | Used for | Where |
 |---|---|---|
-| [Deep Learning Toolbox](https://www.mathworks.com/help/deeplearning/) | CNN definition, training, mask inference (`trainNetwork`, `predict`) | `src/dl/` |
+| [Deep Learning Toolbox](https://www.mathworks.com/help/deeplearning/) | CNN definition, training (default `trainnet` + `dlnetwork`, adopted 12 Dec 2026; legacy `trainNetwork` kept for R1 provenance), mask inference (`predict`) | `src/dl/` |
 | [Audio Toolbox](https://www.mathworks.com/help/audio/) | **Reported** STOI and SI-SDR: `stoi(processed, reference, fs)` and `sisnr(processed, reference)` in the evaluation. If these functions are unavailable the evaluation errors loudly — there is no silent fallback. Also the file-listing path: `listPairs` lists the data and evaluation files with `audioDatastore` | `evaluate_models.m`, `tools/evaluate_dns.m`, `src/data/listPairs.m`, `tools/audioToolboxCrossCheck.m` |
 | [Signal Processing Toolbox](https://www.mathworks.com/help/signal/) | STFT/ISTFT delegation: `stftFrames`/`istftFrames` call toolbox `stft`/`istft` and `hannPeriodic` calls `hann`. Equivalence to the legacy hand-written implementations is verified to ≤ 1e-6 by `tests/testToolboxEquivalence.m`; `tests/test_ToolboxCrossCheck.m` cross-checks against toolbox `stft` directly. Also `resample` for the 10 kHz step of the STOI cross-check (`stoiScore`; required there, no fallback) | `src/audio/`, `src/metrics/stoiScore.m`, `tests/` |
-| [DSP System Toolbox](https://www.mathworks.com/help/dsp/) | Streaming buffer (`dsp.AsyncBuffer`) for the chunk-streaming real-time demo | `demo_realtime.m` |
+| [DSP System Toolbox](https://www.mathworks.com/help/dsp/) | Streaming buffer (`dsp.AsyncBuffer`) and frame-by-frame streaming STFT/ISTFT (`dsp.STFT`/`dsp.ISTFT`, adopted 12 Dec 2026) for the real-time demo | `demo_realtime.m`, `src/dl/StreamingDenoiser.m` |
 | Base MATLAB | Baselines, SegSNR/LSD, and the STOI/SI-SDR cross-check implementations (`stoiScore`/`sisdrDb`, kept for the tests — not the reported values; `stoiScore`'s 10 kHz resampling uses Signal Processing Toolbox `resample`). `resampleFFT` is a reference-only DFT-domain resampler, not used in the reported or cross-check path | `src/baselines/`, `src/metrics/`, `src/audio/` |
 
 ## Data — and why not DNS
@@ -383,8 +383,14 @@ so regenerating this table needs that set restored locally.
 
 `demo_realtime()` streams an utterance through each enhancer
 with a `dsp.AsyncBuffer` (DSP System Toolbox) in 4096-sample
-chunks — a 256 ms budget per chunk at 16 kHz — and measures the
-cost (MATLAB Online CPU):
+chunks — a 256 ms budget per chunk at 16 kHz. Since 12 Dec 2026
+the CNN path is frame-by-frame stateful through `dsp.STFT` /
+`dsp.ISTFT` objects (`StreamingDenoiser`), replacing zero-padded
+per-chunk spectrograms. **PLACEHOLDER:** the table below was
+measured on the pre-streaming code; latency/RTF for the streaming
+path must be re-measured before being quoted, and no streaming
+number is claimed until that run is done. Pre-streaming cost
+(MATLAB Online CPU) was:
 
 | Method | Mean (ms) | P95 (ms) | Budget (ms) |
 |---|---|---|---|

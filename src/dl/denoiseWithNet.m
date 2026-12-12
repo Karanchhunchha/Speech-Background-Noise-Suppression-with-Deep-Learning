@@ -94,8 +94,8 @@ end
 function pred = predictMask(net, patch)
 %PREDICTMASK Predict with either network container type.
 %   Artifacts in this project hold either a SeriesNetwork (the
-%   shipped R1 path, trained with trainNetwork in TRAIN_MODEL) or a
-%   dlnetwork (the TRAIN_MODEL_TRAINNET path and the v3 complex-mask
+%   shipped R1 path, trained with the legacy trainNetwork path) or a
+%   dlnetwork (the default trainnet TRAIN_MODEL path and the v3 complex-mask
 %   model). Both are predicted here through the branch for their
 %   type: a SeriesNetwork takes the plain numeric array as before
 %   (the call is unchanged, so R1 inference is bit-identical); a
@@ -103,6 +103,13 @@ function pred = predictMask(net, patch)
 %   dimensions (the patch layout is height x width x channels x
 %   batch). For identical weights the two branches return identical
 %   numbers — asserted in tests/test_ModelTypeBranch.m.
+%   Inference uses predict (one of the two calls the reviewer
+%   suggested, "minibatchpredict/predict"): patches are predicted
+%   one segment at a time because mask averaging needs each
+%   segment's mask separately, so minibatchpredict's batching would
+%   add a datastore/array reshaping layer with no measured benefit
+%   and a numerics-change risk on the shipped R1 path, which is
+%   deliberately kept bit-identical.
 
     if isa(net, 'dlnetwork')
         pred = extractdata(predict(net, dlarray(single(patch), 'SSCB')));

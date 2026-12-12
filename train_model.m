@@ -26,6 +26,19 @@ function model = train_model(varargin)
 %                'denoiseNet_retrained.mat', so a retrain never
 %                silently replaces the shipped
 %                models/denoiseNet.mat)
+%     'Trainer'  'trainnet' (default since 12 Dec 2026, adopting
+%                the MathWorks review suggestion: the graph from
+%                BUILDENOISENET without its regression output layer
+%                is wrapped in a dlnetwork and trained with
+%                trainnet(X, Y, net, "mse", options)) or
+%                'trainNetwork' (legacy path that trained the
+%                shipped R1 model; kept for provenance/reproduction
+%                of that artifact, not recommended for new runs —
+%                MathWorks has not recommended trainNetwork since
+%                R2024a). Either way the saved artifact has the same
+%                struct format and DENOISEWITHNET predicts through
+%                both container types; the shipped R1 model and its
+%                inference path are unchanged.
 %   The defaults are the shipped R1 model's configuration: 1,600
 %   utterances, 9,600 patches, 16 epochs, speakers p236 and p254
 %   excluded from training. Reproducing R1 also needs the extra
@@ -40,6 +53,7 @@ function model = train_model(varargin)
     addParameter(p, 'Seed', 42);
     addParameter(p, 'ExcludeSpeakers', {'p236', 'p254'});
     addParameter(p, 'ModelFile', 'denoiseNet_retrained.mat');
+    addParameter(p, 'Trainer', 'trainnet');
     parse(p, varargin{:});
     excludeSpeakers = sort(cellstr(p.Results.ExcludeSpeakers));
 
@@ -89,7 +103,12 @@ function model = train_model(varargin)
     if p.Results.Quick
         epochs = 3;
     end
-    layers = buildDenoiseNet(data.winLen / 2 + 1, data.segLen);
+    trainer = lower(char(p.Results.Trainer));
+    if ~ismember(trainer, {'trainnet', 'trainnetwork'})
+        error('train_model:BadTrainer', ...
+            '''Trainer'' must be ''trainnet'' (default) or ''trainNetwork'' (legacy).');
+    end
+    useTrainnet = strcmp(trainer, 'trainnet');
     options = trainingOptions('adam', ...
         'MaxEpochs', epochs, ...
         'MiniBatchSize', 32, ...
@@ -101,9 +120,26 @@ function model = train_model(varargin)
         'ExecutionEnvironment', 'cpu', ...
         'Verbose', true, ...
         'Plots', 'none');
-    fprintf('Training on %d patches for %d epochs...\n', size(data.XTrain, 4), epochs);
-    rng(p.Results.Seed);
-    net = trainNetwork(data.XTrain, data.YTrain, layers, options);
+    fprintf('Training (%s) on %d patches for %d epochs...\n', ...
+        trainer, size(data.XTrain, 4), epochs);
+    if useTrainnet
+        % Default path (review suggestion adopted 12 Dec 2026):
+        % dlnetwork over the graph WITHOUT the regression output
+        % layer, explicit "mse" loss. Seed before construction
+        % (weight initialisation) and again before trainnet
+        % (shuffle), mirroring the legacy single-seed behaviour.
+        layers = buildDenoiseNet(data.winLen / 2 + 1, data.segLen, ...
+            'IncludeOutputLayer', false);
+        rng(p.Results.Seed);
+        dlNet = dlnetwork(layers);
+        rng(p.Results.Seed);
+        net = trainnet(data.XTrain, data.YTrain, dlNet, "mse", options);
+    else
+        % Legacy path: exactly how the shipped R1 model was trained.
+        layers = buildDenoiseNet(data.winLen / 2 + 1, data.segLen);
+        rng(p.Results.Seed);
+        net = trainNetwork(data.XTrain, data.YTrain, layers, options);
+    end
 
     model = struct('net', net, 'mu', data.mu, 'sigma', data.sigma, ...
         'winLen', data.winLen, 'hop', data.hop, 'segLen', data.segLen, ...

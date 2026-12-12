@@ -15,16 +15,22 @@ function results = demo_realtime(varargin)
 %   regardless of chunking; that latency is reported, not hidden.
 %
 %   Streaming plumbing: chunks are delivered through a DSP System
-%   Toolbox dsp.AsyncBuffer (MathWorks review follow-up, Dec 2026) —
-%   each chunk is written to the buffer and read back before being
-%   processed, the way a producer/consumer streaming loop moves data.
-%   Frame and hop are unchanged (frame = hop = 'ChunkSamples', i.e.
-%   non-overlapping chunks), and the per-chunk timing measures the
-%   enhancer calls only, exactly as before, so the report format is
-%   unchanged. If dsp.AsyncBuffer is unavailable the demo warns and
-%   falls back to direct slicing — it never claims buffer use it did
-%   not do. The real-time table must be re-measured after this change;
-%   no real-time claim is made from pre-change numbers.
+%   Toolbox dsp.AsyncBuffer — each chunk is written to the buffer
+%   and read back before being processed, the way a
+%   producer/consumer streaming loop moves data. The CNN path is
+%   frame-by-frame stateful (STREAMINGDENOISER: dsp.STFT/dsp.ISTFT
+%   objects keep state between hops, replacing the zero-padded
+%   per-chunk spectrograms of earlier versions; MathWorks review
+%   suggestion adopted 12 Dec 2026). CNN timing therefore includes
+%   the streaming STFT/ISTFT and the segment mask prediction
+%   amortised over the chunks that fill a segment. If the DSP
+%   System Toolbox objects are unavailable the demo warns clearly
+%   and falls back to per-chunk offline enhancement — it never
+%   claims streaming-object timings it did not measure.
+%   PLACEHOLDER (12 Dec 2026): latency/RTF must be re-measured with
+%   this streaming path before any number is quoted for it; the
+%   previously reported table was measured on the pre-streaming
+%   code and is labelled as such in the README.
 %
 %   Options: 'ChunkSamples' (default 4096 = 256 ms), 'MaxChunks'
 %   (default 40), 'FileIndex' (which test pair, default 1).
@@ -67,6 +73,17 @@ function results = demo_realtime(varargin)
              'direct chunk slicing. Timings remain valid but were ' ...
              'NOT measured through the buffer.'], ME.message);
     end
+    streamer = StreamingDenoiser(model);
+    if streamer.UsingDsp
+        fprintf(['CNN path: dsp.STFT/dsp.ISTFT frame-by-frame ' ...
+            'streaming (stateful objects).\n']);
+    else
+        warning('demo_realtime:StreamingUnavailable', ...
+            ['dsp.STFT/dsp.ISTFT unavailable; CNN falls back to ' ...
+             'per-chunk offline enhancement. Timings are NOT ' ...
+             'streaming-object timings.']);
+    end
+    cnnOut = zeros(0, 1);
     for c = 1:numChunks
         segRaw = noisy((c - 1) * chunk + 1 : c * chunk);
         if ~isempty(streamBuffer)
@@ -79,8 +96,12 @@ function results = demo_realtime(varargin)
         t = tic; spectralSubtraction(seg, fs); times(c, 1) = toc(t);
         t = tic; wienerEnhance(seg, fs);      times(c, 2) = toc(t);
         t = tic; logMmseEnhance(seg, fs);      times(c, 3) = toc(t);
-        t = tic; denoiseWithNet(seg, fs, model); times(c, 4) = toc(t);
+        t = tic; outChunk = streamer.step(seg); times(c, 4) = toc(t);
+        cnnOut = [cnnOut; outChunk]; %#ok<AGROW>
     end
+    cnnOut = [cnnOut; streamer.flush()];
+    fprintf('CNN streaming output: %d samples for %d streamed in.\n', ...
+        numel(cnnOut), numChunks * chunk);
     rows = {};
     for m = 1:numel(methodNames)
         ms = 1000 * times(:, m);

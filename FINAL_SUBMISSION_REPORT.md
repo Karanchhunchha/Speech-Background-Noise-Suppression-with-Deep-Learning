@@ -132,14 +132,11 @@ summary = evaluate_models()   % rewrites reports/ from the full test set
   subset only (`reports/pesq_subset.md`). The Audio Toolbox **is**
   used in this project — for the reported STOI/SI-SDR metrics
   (`stoi`/`sisnr`, adopted in the Dec 2026 review round).
-- Training uses the `trainNetwork` API (current and verified on
-  R2026b); MathWorks now recommends `trainnet` for new code. The
-  default stays `trainNetwork` for provenance: the shipped,
-  reviewed R1 artifact was trained with it, and switching the
-  default would yield a different model requiring full
-  revalidation before its numbers could replace the measured
-  ones. A `trainnet` alternative (`train_model_trainnet.m`) exists
-  for a future retraining.
+- Training defaults to the `trainnet` API (adopted 12 Dec 2026);
+  the shipped R1 artifact was trained with the legacy
+  `trainNetwork` path, which remains available explicitly for
+  provenance. A retrain under the new default is a different
+  model requiring its own evaluation.
 
 ---
 
@@ -355,18 +352,16 @@ MATLAB Online (R2026b) against commit `0ae7f08`:
 - **Real-time re-measured.** `demo_realtime` now streams through
   a `dsp.AsyncBuffer`; the re-measured CNN real-time factor is
   0.108 (`reports/realtime_results.csv` regenerated).
-- **trainnet not made the default — shipped-model provenance.**
-  R1 was trained with `trainNetwork`, and the exact reviewed
-  artifact (SHA-256 `c35c5343…010`) is that model; switching the
-  default training path to `trainnet` would produce a different
-  model and require full revalidation (retraining, 824-file
-  evaluation, live-voice/DNS/PESQ, listening evidence) before its
-  numbers could be quoted. That cost is not justified in this
-  revision, so `trainnet` (`train_model_trainnet.m`) remains an
-  alternative for a future retraining. Supporting evidence only:
-  the smoke-scale equivalence check (50 utterances, 1 epoch)
-  measured a max prediction difference of 2.85244 against the
-  0.001 tolerance (`reports/resubmission/trainnet_equivalence.md`).
+- **trainnet adopted as default (12 Dec 2026).** `train_model`
+  now defaults to `trainnet` + `dlnetwork` without the regression
+  output layer; legacy `trainNetwork` (which trained shipped R1,
+  SHA-256 `c35c5343…010`) remains an explicit option for
+  provenance. Shipped artifact and reported numbers unchanged; a
+  retrain under the new default would need its own evaluation.
+- **dsp.STFT/dsp.ISTFT streaming adopted (12 Dec 2026).**
+  `demo_realtime` CNN path is frame-by-frame stateful via
+  `StreamingDenoiser`; latency/RTF re-measurement pending
+  (placeholder — pre-streaming numbers labelled as such).
 - **Live voice test (out of sample).** The shipped model and the
   baselines were run on 15 unseen sentences mixed with real
   DEMAND noise at 0/5/10 dB, scored with the Audio Toolbox
@@ -407,9 +402,10 @@ SI-SDR 14.203 on 824 files, matching the reviewer's measurement.
 STOI gap to noisy input: 0.001 (0.919 vs 0.920). Verified in
 MATLAB Online R2026b: `main()` finished end to end, suite
 **45 passed / 0 failed / 0 incomplete**, `verify_submission()`
-**ALL CHECKS PASSED**. Deferred with reasons in RELEASENOTES:
-trainnet default (shipped-model provenance + full-revalidation
-cost) and dsp.STFT streaming. The `resample` swap is **adopted**:
+**ALL CHECKS PASSED**. All reviewer suggestions are now **adopted** (12 Dec 2026):
+trainnet is the default training path, dsp.STFT/dsp.ISTFT
+streaming is implemented in the real-time demo (RTF
+re-measurement pending), and the `resample` swap is adopted:
 `stoiScore`'s 10 kHz step uses Signal Processing Toolbox
 `resample`; `resampleFFT` is reference-only. Live-voice
 and DNS were re-run 12 Dec 2026 with the committed R1 model

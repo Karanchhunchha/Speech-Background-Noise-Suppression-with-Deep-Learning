@@ -1,4 +1,4 @@
-function layers = buildDenoiseNet(numFreqBins, segLen)
+function layers = buildDenoiseNet(numFreqBins, segLen, varargin)
 %BUILDENOISENET Compact convolutional mask-estimation network.
 %   layers = BUILDENOISENET(numFreqBins, segLen) returns the layer graph
 %   of a small fully-convolutional network that maps a standardised
@@ -10,6 +10,18 @@ function layers = buildDenoiseNet(numFreqBins, segLen)
 %   here): five 3x3 convolutions with
 %   batch normalisation and ReLU, and a linear regression head (mask
 %   values are clipped to [0, 1] at inference time in DENOISEWITHNET).
+%
+%   BUILDENOISENET(numFreqBins, segLen, 'IncludeOutputLayer', false)
+%   returns the graph WITHOUT the regression output layer — the form
+%   the default trainnet training path wraps in a dlnetwork
+%   (MathWorks review suggestion, adopted 12 Dec 2026: trainnet with
+%   an explicit "mse" loss needs no output layer). The default
+%   (true) keeps the regression layer for the legacy trainNetwork
+%   path that trained the shipped R1 model.
+
+    parser = inputParser;
+    addParameter(parser, 'IncludeOutputLayer', true);
+    parse(parser, varargin{:});
 
     layers = [
         imageInputLayer([numFreqBins segLen 1], 'Normalization', 'none', 'Name', 'input')
@@ -25,6 +37,8 @@ function layers = buildDenoiseNet(numFreqBins, segLen)
         convolution2dLayer(3, 16, 'Padding', 'same', 'Name', 'conv4')
         batchNormalizationLayer('Name', 'bn4')
         reluLayer('Name', 'relu4')
-        convolution2dLayer(3, 1, 'Padding', 'same', 'Name', 'mask')
-        regressionLayer('Name', 'output')];
+        convolution2dLayer(3, 1, 'Padding', 'same', 'Name', 'mask')];
+    if parser.Results.IncludeOutputLayer
+        layers = [layers; regressionLayer('Name', 'output')];
+    end
 end

@@ -37,6 +37,30 @@ classdef test_Network < matlab.unittest.TestCase
             testCase.verifyClass(layers(end), 'nnet.cnn.layer.RegressionOutputLayer');
         end
 
+        function testTrainnetGraphConstruction(testCase)
+            % Default training path (12 Dec 2026): graph WITHOUT the
+            % regression output layer, wrapped in a dlnetwork, and a
+            % one-epoch trainnet smoke run with explicit "mse" loss.
+            % Construction + smoke only — no full training here.
+            layers = buildDenoiseNet(257, 64, 'IncludeOutputLayer', false);
+            testCase.verifyEqual(numel(layers), 14);
+            testCase.verifyFalse(isa(layers(end), ...
+                'nnet.cnn.layer.RegressionOutputLayer'));
+            net = dlnetwork(layers);
+            testCase.verifyClass(net, 'dlnetwork');
+            rng(5);
+            X = randn(257, 64, 1, 16, 'single');
+            Y = rand(257, 64, 1, 16, 'single');
+            opts = trainingOptions('adam', 'MaxEpochs', 1, ...
+                'MiniBatchSize', 8, 'Verbose', false, 'Plots', 'none', ...
+                'ExecutionEnvironment', 'cpu');
+            trained = trainnet(X, Y, net, "mse", opts);
+            testCase.verifyClass(trained, 'dlnetwork');
+            pred = extractdata(predict(trained, dlarray(X(:, :, :, 1), 'SSCB')));
+            testCase.verifyEqual(size(pred), [257, 64]);
+            testCase.verifyTrue(all(isfinite(pred), 'all'));
+        end
+
         function testV3GraphBuildsAndPredicts(testCase)
             net = dlnetwork(buildDenoiseNetV3(257, 64));
             out = predict(net, randn(257, 64, 3, 1, 'single'));

@@ -140,37 +140,38 @@ HEAD scheduled. The item-by-item record is in
   **verified**: the real-time table was re-measured with the
   buffer loop in the battery and `reports/realtime_results.csv`
   regenerated (CNN real-time factor 0.108).
-- `trainnet` path added as `train_model_trainnet.m` (`dlnetwork` +
-  `trainnet`), but the default training path stays `trainNetwork`.
-  Reason: provenance of the shipped model — R1 was trained with
-  `trainNetwork`, and the exact artifact that was reviewed and
-  measured (SHA-256 `c35c5343…010`, checked by
-  `verify_submission`) is that `trainNetwork` artifact. Switching
-  the default to `trainnet` would produce a different model and
-  require full revalidation (retraining, the 824-file evaluation,
-  live-voice/DNS/PESQ re-runs, listening evidence) before any
-  number here could be quoted for it; that cost is not justified
-  in a revision whose results are already measured on the shipped
-  artifact. (The smoke-scale equivalence check also ran and the
-  two paths were not equivalent there — max prediction difference
-  2.85244 against the 0.001 tolerance; record:
-  `reports/resubmission/trainnet_equivalence.md` — supporting
-  evidence only, not the main reason.) The `trainnet` path remains
-  an alternative for a future retraining, not a replacement.
+- `trainnet` **adopted as the default** (12 Dec 2026, reviewer
+  suggestion): `train_model` now trains
+  `trainnet(X, Y, dlnetwork(layers), "mse", options)` over the
+  `buildDenoiseNet` graph without its regression output layer
+  (`'IncludeOutputLayer', false`); `train_model_trainnet.m` is a
+  compatibility wrapper. The legacy `trainNetwork` path that
+  trained the shipped R1 model remains available explicitly
+  (`'Trainer', 'trainNetwork'`) for provenance/reproduction. The
+  shipped R1 artifact and its inference path are unchanged, so no
+  reported number changes; a future retrain with the new default
+  would be a different model and would need its own evaluation
+  before any number is quoted for it.
 - `resample` **adopted**: the STOI cross-check (`stoiScore`) now
   resamples to 10 kHz with Signal Processing Toolbox `resample`
   (required there; it errors if the toolbox is absent — no silent
   fallback). `resampleFFT` is kept reference-only, not used in the
   reported or cross-check path. Reported STOI is unchanged in
   source: Audio Toolbox `stoi` in the evaluation.
-- `dsp.STFT`/`dsp.ISTFT` streaming (reviewer suggestion, 12 Dec
-  2026) was deliberately NOT adopted in this revision:
-  `demo_realtime` keeps the verified `dsp.AsyncBuffer` loop with
-  the toolbox `stft`/`istft` wrappers, whose latency/RTF numbers
-  are the measured ones reported here. Swapping the streaming
-  objects changes frame state handling and would invalidate those
-  measurements until re-benchmarked; it is recorded as a
-  post-acceptance improvement, not an omission.
+- `dsp.STFT`/`dsp.ISTFT` streaming **adopted** (12 Dec 2026,
+  reviewer suggestion): the CNN path in `demo_realtime` is now
+  frame-by-frame stateful through `StreamingDenoiser`
+  (`src/dl/StreamingDenoiser.m`), keeping the `dsp.AsyncBuffer`
+  chunk delivery, with a clear warning + offline fallback if the
+  DSP System Toolbox objects are unavailable. **PLACEHOLDER:**
+  latency/RTF must be re-measured on this path; previously
+  reported real-time numbers were measured pre-streaming and are
+  labelled as such — no streaming number is claimed yet.
+- With `resample` adopted earlier the same day, **all reviewer
+  suggestions from the 12 Dec 2026 review are now adopted**;
+  nothing remains deferred. Suite grew 45 -> 48 test methods
+  (trainnet construction/smoke, streaming round-trip, streaming
+  denoiser construction) — re-verification run pending.
 
 ## Earlier
 
